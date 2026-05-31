@@ -11,10 +11,10 @@ import { z } from "zod";
 // ── Role ──────────────────────────────────────────────────────────────────────
 
 export const OperatorRoleSchema = z.enum([
-  "admin",     // Lucas — acesso total
-  "operator",  // Operador convidado — pode ver + executar dry-run
-  "viewer",    // Visualização apenas
-  "dev",       // Dev mode — acesso a logs, schemas, raw data
+  "admin", // Lucas — acesso total
+  "operator", // Operador convidado — pode ver + executar dry-run
+  "viewer", // Visualização apenas
+  "dev", // Dev mode — acesso a logs, schemas, raw data
 ]);
 export type OperatorRole = z.infer<typeof OperatorRoleSchema>;
 
@@ -28,12 +28,12 @@ export const OperatorPermissionSchema = z.enum([
   "view:billing",
   "view:profile",
   "view:system",
-  "execute:dry_run",      // Pode executar dry-run no OMNIS
-  "execute:real",         // BLOQUEADO em W20 — requer W28
-  "manage:workspace",     // Criar/editar workspaces
-  "manage:operators",     // Convidar outros operadores
-  "manage:billing",       // Acessar billing real
-  "dev:raw_data",         // Ver payloads, schemas, logs raw
+  "execute:dry_run", // Pode executar dry-run no OMNIS
+  "execute:real", // BLOQUEADO em W20 — requer W28
+  "manage:workspace", // Criar/editar workspaces
+  "manage:operators", // Convidar outros operadores
+  "manage:billing", // Acessar billing real
+  "dev:raw_data", // Ver payloads, schemas, logs raw
 ]);
 export type OperatorPermission = z.infer<typeof OperatorPermissionSchema>;
 
@@ -41,24 +41,37 @@ export type OperatorPermission = z.infer<typeof OperatorPermissionSchema>;
 
 export const ROLE_PERMISSIONS: Record<OperatorRole, OperatorPermission[]> = {
   admin: [
-    "view:dashboard", "view:omnis", "view:akasha", "view:analytics",
-    "view:billing", "view:profile", "view:system",
+    "view:dashboard",
+    "view:omnis",
+    "view:akasha",
+    "view:analytics",
+    "view:billing",
+    "view:profile",
+    "view:system",
     "execute:dry_run",
-    "manage:workspace", "manage:operators", "manage:billing",
+    "manage:workspace",
+    "manage:operators",
+    "manage:billing",
     "dev:raw_data",
   ],
   operator: [
-    "view:dashboard", "view:omnis", "view:akasha", "view:analytics",
-    "view:profile", "view:system",
+    "view:dashboard",
+    "view:omnis",
+    "view:akasha",
+    "view:analytics",
+    "view:profile",
+    "view:system",
     "execute:dry_run",
   ],
-  viewer: [
-    "view:dashboard", "view:omnis", "view:akasha", "view:analytics",
-    "view:profile",
-  ],
+  viewer: ["view:dashboard", "view:omnis", "view:akasha", "view:analytics", "view:profile"],
   dev: [
-    "view:dashboard", "view:omnis", "view:akasha", "view:analytics",
-    "view:billing", "view:profile", "view:system",
+    "view:dashboard",
+    "view:omnis",
+    "view:akasha",
+    "view:analytics",
+    "view:billing",
+    "view:profile",
+    "view:system",
     "execute:dry_run",
     "dev:raw_data",
   ],
@@ -93,10 +106,14 @@ export const WorkspaceSchema = z.object({
   status: z.enum(["active", "trial", "suspended", "pending_payment"]).default("active"),
   /** Se é mock ou real */
   source: z.enum(["mock", "local"]).default("mock"),
-  operators: z.array(z.object({
-    operatorId: z.string(),
-    role: OperatorRoleSchema,
-  })).default([]),
+  operators: z
+    .array(
+      z.object({
+        operatorId: z.string(),
+        role: OperatorRoleSchema,
+      }),
+    )
+    .default([]),
   createdAt: z.string().datetime(),
 });
 export type Workspace = z.infer<typeof WorkspaceSchema>;

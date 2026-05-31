@@ -15,21 +15,21 @@ import { z } from "zod";
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const ProjectAPIItemSchema = z.object({
-  id:            z.string(),
-  name:          z.string(),
-  description:   z.string().default(""),
-  type:          z.string().default("product"),
-  status:        z.string().default("active"),
-  phase:         z.string().default(""),
-  priority:      z.string().default("medium"),
-  repo_path:     z.string().default(""),
-  next_action:   z.string().default(""),
-  deadline:      z.string().default(""),
+  id: z.string(),
+  name: z.string(),
+  description: z.string().default(""),
+  type: z.string().default("product"),
+  status: z.string().default("active"),
+  phase: z.string().default(""),
+  priority: z.string().default("medium"),
+  repo_path: z.string().default(""),
+  next_action: z.string().default(""),
+  deadline: z.string().default(""),
   last_activity: z.string().default(""),
-  risk_level:    z.string().default("low"),
+  risk_level: z.string().default("low"),
   outputs_count: z.number().default(0),
-  created_at:    z.string(),
-  updated_at:    z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 export type ProjectAPIItem = z.infer<typeof ProjectAPIItemSchema>;
@@ -38,8 +38,8 @@ export const ProjectDataSourceSchema = z.enum(["live", "mock", "cached", "fallba
 export type ProjectDataSource = z.infer<typeof ProjectDataSourceSchema>;
 
 export const ProjectEnvelopeSchema = z.object({
-  data:      z.array(ProjectAPIItemSchema),
-  source:    ProjectDataSourceSchema,
+  data: z.array(ProjectAPIItemSchema),
+  source: ProjectDataSourceSchema,
   source_ts: z.string(),
 });
 
@@ -54,7 +54,7 @@ export interface ProjectIslandItem {
 
 /** Shape returned by useProjectsAPI() and consumed by IslandCard. */
 export interface ProjectsIslandResult {
-  active: ProjectIslandItem[];   // top 5 active projects, by updated_at desc
+  active: ProjectIslandItem[]; // top 5 active projects, by updated_at desc
   activeCount: number;
   totalCount: number;
   source: ProjectDataSource;
@@ -74,10 +74,11 @@ export function projectEnvelopeToIslandData(envelope: ProjectEnvelope): Projects
 
   return {
     active,
-    activeCount: envelope.data.filter((p) => p.status === "active" || p.status === "running").length,
+    activeCount: envelope.data.filter((p) => p.status === "active" || p.status === "running")
+      .length,
     totalCount: envelope.data.length,
-    source:    envelope.source,
-    sourceTs:  envelope.source_ts ?? null,
+    source: envelope.source,
+    sourceTs: envelope.source_ts ?? null,
   };
 }
 
@@ -85,12 +86,7 @@ export function projectEnvelopeToIslandData(envelope: ProjectEnvelope): Projects
 // Layer 1 — TypeScript store schema (CRUD via project-server-fns.ts)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const ProjectStatusSchema = z.enum([
-  "active",
-  "paused",
-  "completed",
-  "archived",
-]);
+export const ProjectStatusSchema = z.enum(["active", "paused", "completed", "archived"]);
 
 export const ProjectSchema = z.object({
   id: z.string().uuid(),

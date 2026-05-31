@@ -22,15 +22,15 @@ export const TaskStatusSchema = z.enum([
 export const TaskPrioritySchema = z.enum(["low", "medium", "high", "critical"]);
 
 export const TaskSchema = z.object({
-  id:          z.string(),
-  title:       z.string(),
-  project_id:  z.string().default(""),
-  status:      z.string().default("inbox"),    // permissivo: backend pode ter outros valores
-  priority:    z.string().default("medium"),   // permissivo: idem
-  source:      z.string().default("manual"),   // origem DA TAREFA (manual/omnis/...) — não confundir com envelope source
-  due_date:    z.string().default(""),
-  created_at:  z.string(),
-  updated_at:  z.string(),
+  id: z.string(),
+  title: z.string(),
+  project_id: z.string().default(""),
+  status: z.string().default("inbox"), // permissivo: backend pode ter outros valores
+  priority: z.string().default("medium"), // permissivo: idem
+  source: z.string().default("manual"), // origem DA TAREFA (manual/omnis/...) — não confundir com envelope source
+  due_date: z.string().default(""),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 export type Task = z.infer<typeof TaskSchema>;
@@ -41,9 +41,9 @@ export const TaskDataSourceSchema = z.enum(["live", "mock", "cached", "fallback"
 export type TaskDataSource = z.infer<typeof TaskDataSourceSchema>;
 
 export const TaskEnvelopeSchema = z.object({
-  data:       z.array(TaskSchema),
-  source:     TaskDataSourceSchema,
-  source_ts:  z.string(),
+  data: z.array(TaskSchema),
+  source: TaskDataSourceSchema,
+  source_ts: z.string(),
 });
 
 export type TaskEnvelope = z.infer<typeof TaskEnvelopeSchema>;
@@ -79,7 +79,7 @@ export function envelopeToIslandData(envelope: TaskEnvelope): TasksIslandResult 
   return {
     urgent,
     totalCount: envelope.data.length,
-    source:    envelope.source,
-    sourceTs:  envelope.source_ts ?? null,
+    source: envelope.source,
+    sourceTs: envelope.source_ts ?? null,
   };
 }

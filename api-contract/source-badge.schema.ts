@@ -22,7 +22,7 @@ export const DataOriginSchema = z.enum([
   "local",
   "mock",
   "mission-lens", // KRATOS internal — dados do OMNIS filtrados pela lens de missão
-  "drift",        // KRATOS internal — detector de desvio de foco
+  "drift", // KRATOS internal — detector de desvio de foco
 ]);
 export type DataOrigin = z.infer<typeof DataOriginSchema>;
 
