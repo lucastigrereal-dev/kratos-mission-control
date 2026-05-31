@@ -143,6 +143,18 @@ const CanonicalMissionLensSchema = z.object({
     .optional(),
 });
 
+const LegacyMissionLensEnvelopeSchema = z.object({
+  source: z.enum(["real", "fallback", "cached", "mock", "error"]).optional(),
+  data: LegacyMissionLensSchema.nullable(),
+  meta: z
+    .object({
+      collector: z.string().optional(),
+      latency_ms: z.number().optional(),
+      cached_at: z.string().nullable().optional(),
+    })
+    .optional(),
+});
+
 const LiveSnapshotSchema = z.object({
   _live_meta: z
     .object({
@@ -200,6 +212,50 @@ function toCollectorStatus(status: string | undefined): CollectorStatus {
   }
   if (status === "ok" || status === "live") return "healthy";
   return "offline";
+}
+
+function hasCanonicalMissionLensSignal(
+  payload: z.infer<typeof CanonicalMissionLensSchema>,
+): boolean {
+  if (payload.contract_version) return true;
+  if (payload.collector_status) return true;
+  if (payload.generated_at) return true;
+  if (payload.stale_after_ms != null) return true;
+
+  const data = payload.data;
+  if (!data) return false;
+
+  return Boolean(
+    data.current_mission ||
+    data.next_action ||
+    data.deadlines ||
+    data.checkpoint ||
+    data.system_pulse ||
+    data.mentor_summary ||
+    data.risks ||
+    data.today_execution,
+  );
+}
+
+function hasLegacyMissionLensSignal(payload: MissionLensData | null | undefined): boolean {
+  if (payload === null) return true;
+  if (!payload) return false;
+
+  return Boolean(
+    payload.mission_lens ||
+    payload.today_agenda ||
+    payload.recent_checkpoints ||
+    payload.mentor_signals ||
+    payload.alerts ||
+    payload.context ||
+    payload.next_best_action ||
+    payload.today_execution ||
+    payload.collector_status,
+  );
+}
+
+function hasLegacyLeafSignal(payload: z.infer<typeof LegacyMissionLensLeafSchema>): boolean {
+  return Boolean(payload.current_mission || payload.phase || payload.status || payload.focus_state);
 }
 
 function normalizeFromCanonical(
@@ -261,19 +317,27 @@ function normalizeFromCanonical(
   };
 }
 
-function parseMissionLensPayload(
+export function parseMissionLensPayload(
   raw: unknown,
 ): { data: MissionLensData | null; sourceType: DataSource } | null {
   const canonical = CanonicalMissionLensSchema.safeParse(raw);
-  if (canonical.success) {
+  if (canonical.success && hasCanonicalMissionLensSignal(canonical.data)) {
     return {
       data: normalizeFromCanonical(canonical.data),
       sourceType: backendToDataSource(canonical.data.source as BackendSource | undefined),
     };
   }
 
+  const legacyEnvelope = LegacyMissionLensEnvelopeSchema.safeParse(raw);
+  if (legacyEnvelope.success && hasLegacyMissionLensSignal(legacyEnvelope.data.data)) {
+    return {
+      data: legacyEnvelope.data.data,
+      sourceType: backendToDataSource(legacyEnvelope.data.source as BackendSource | undefined),
+    };
+  }
+
   const legacy = LegacyMissionLensSchema.safeParse(raw);
-  if (legacy.success) {
+  if (legacy.success && hasLegacyMissionLensSignal(legacy.data)) {
     return {
       data: legacy.data,
       sourceType: "cache",
@@ -281,7 +345,7 @@ function parseMissionLensPayload(
   }
 
   const legacyLeaf = LegacyMissionLensLeafSchema.safeParse(raw);
-  if (legacyLeaf.success) {
+  if (legacyLeaf.success && hasLegacyLeafSignal(legacyLeaf.data)) {
     return {
       data: {
         mission_lens: {
