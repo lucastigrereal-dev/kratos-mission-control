@@ -8,19 +8,17 @@ export const AppointmentTypeSchema = z.enum([
   "checkpoint",
 ]);
 
-export const AppointmentStatusSchema = z.enum([
-  "pending",
-  "in_progress",
-  "completed",
-  "blocked",
-]);
+export const AppointmentStatusSchema = z.enum(["pending", "in_progress", "completed", "blocked"]);
 
 export const AppointmentSchema = z.object({
   id: z.string().uuid(),
   titulo: z.string().min(1).max(200),
   descricao: z.string().max(1000).optional(),
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  horario: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
+  horario: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable(),
   tipo: AppointmentTypeSchema,
   status: AppointmentStatusSchema,
   projetoId: z.string().uuid().nullable(),
@@ -32,7 +30,11 @@ export const CreateAppointmentSchema = z.object({
   titulo: z.string().min(1).max(200),
   descricao: z.string().max(1000).optional(),
   data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  horario: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  horario: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable()
+    .optional(),
   tipo: AppointmentTypeSchema.optional(),
   projetoId: z.string().uuid().nullable().optional(),
 });
@@ -40,8 +42,15 @@ export const CreateAppointmentSchema = z.object({
 export const UpdateAppointmentSchema = z.object({
   titulo: z.string().min(1).max(200).optional(),
   descricao: z.string().max(1000).optional(),
-  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  horario: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  data: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+  horario: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable()
+    .optional(),
   tipo: AppointmentTypeSchema.optional(),
   status: AppointmentStatusSchema.optional(),
   projetoId: z.string().uuid().nullable().optional(),

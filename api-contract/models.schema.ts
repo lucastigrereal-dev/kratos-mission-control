@@ -19,13 +19,13 @@ import { z } from "zod";
 // fallback-cheap/premium existem no schema para validação de dados históricos,
 // mas NUNCA devem aparecer em produção (ANTHROPIC_API_KEY não configurada).
 export const LogicalModelSchema = z.enum([
-  "ollama-fast",      // glm-5.1:cloud         — operação volume, 6 agentes
-  "ollama-code",      // kimi-k2.6:cloud        — Aurora + SDR + Claude Code
-  "ollama-build",     // minimax-m2.7:cloud     — App Factory + builds reais (NOVO v2.1)
-  "ollama-smart",     // deepseek-v4-pro:cloud  — arquitetura + análise
-  "ollama-longctx",   // minimax-m2.7:cloud     — A Caixa, RAG 1M ctx (NOVO v2.1)
-  "ollama-backup",    // qwen3.5:397b:cloud     — backup premium
-  "fallback-cheap",   // DESATIVADO — sem ANTHROPIC_API_KEY (era Claude Haiku)
+  "ollama-fast", // glm-5.1:cloud         — operação volume, 6 agentes
+  "ollama-code", // kimi-k2.6:cloud        — Aurora + SDR + Claude Code
+  "ollama-build", // minimax-m2.7:cloud     — App Factory + builds reais (NOVO v2.1)
+  "ollama-smart", // deepseek-v4-pro:cloud  — arquitetura + análise
+  "ollama-longctx", // minimax-m2.7:cloud     — A Caixa, RAG 1M ctx (NOVO v2.1)
+  "ollama-backup", // qwen3.5:397b:cloud     — backup premium
+  "fallback-cheap", // DESATIVADO — sem ANTHROPIC_API_KEY (era Claude Haiku)
   "fallback-premium", // DESATIVADO — sem ANTHROPIC_API_KEY (era Claude Sonnet)
 ]);
 
@@ -34,25 +34,25 @@ export type LogicalModel = z.infer<typeof LogicalModelSchema>;
 // ── Labels human-readable para o Cost Dashboard ───────────────────────────
 // Apenas para display — não usar para routing ou chamadas de API
 export const MODEL_DISPLAY_NAMES: Record<LogicalModel, string> = {
-  "ollama-fast":      "GLM-5.1 (volume)",
-  "ollama-code":      "Kimi K2.6 (Aurora)",
-  "ollama-build":     "MiniMax M2.7 (builds)",
-  "ollama-smart":     "DeepSeek V4 Pro (análise)",
-  "ollama-longctx":   "MiniMax M2.7 (1M ctx)",
-  "ollama-backup":    "Qwen3.5 (backup)",
-  "fallback-cheap":   "Claude Haiku (desativado)",
+  "ollama-fast": "GLM-5.1 (volume)",
+  "ollama-code": "Kimi K2.6 (Aurora)",
+  "ollama-build": "MiniMax M2.7 (builds)",
+  "ollama-smart": "DeepSeek V4 Pro (análise)",
+  "ollama-longctx": "MiniMax M2.7 (1M ctx)",
+  "ollama-backup": "Qwen3.5 (backup)",
+  "fallback-cheap": "Claude Haiku (desativado)",
   "fallback-premium": "Claude Sonnet (desativado)",
 };
 
 // ── Modelo real mapeado (display only — NUNCA usar para routing no frontend) ─
 export const MODEL_REAL_NAMES: Record<LogicalModel, string> = {
-  "ollama-fast":      "glm-5.1:cloud",
-  "ollama-code":      "kimi-k2.6:cloud",
-  "ollama-build":     "minimax-m2.7:cloud",
-  "ollama-smart":     "deepseek-v4-pro:cloud",
-  "ollama-longctx":   "minimax-m2.7:cloud",
-  "ollama-backup":    "qwen3.5:397b:cloud",
-  "fallback-cheap":   "claude-haiku-4-5",
+  "ollama-fast": "glm-5.1:cloud",
+  "ollama-code": "kimi-k2.6:cloud",
+  "ollama-build": "minimax-m2.7:cloud",
+  "ollama-smart": "deepseek-v4-pro:cloud",
+  "ollama-longctx": "minimax-m2.7:cloud",
+  "ollama-backup": "qwen3.5:397b:cloud",
+  "fallback-cheap": "claude-haiku-4-5",
   "fallback-premium": "claude-sonnet-4-5",
 };
 
@@ -60,13 +60,13 @@ export const MODEL_REAL_NAMES: Record<LogicalModel, string> = {
 // premium  → modelos Ollama ativos (custo $0, política OK)
 // disabled → fallback Anthropic desativados (alerta amarelo se aparecer)
 export const MODEL_TIER: Record<LogicalModel, "premium" | "disabled"> = {
-  "ollama-fast":      "premium",
-  "ollama-code":      "premium",
-  "ollama-build":     "premium",
-  "ollama-smart":     "premium",
-  "ollama-longctx":   "premium",
-  "ollama-backup":    "premium",
-  "fallback-cheap":   "disabled",
+  "ollama-fast": "premium",
+  "ollama-code": "premium",
+  "ollama-build": "premium",
+  "ollama-smart": "premium",
+  "ollama-longctx": "premium",
+  "ollama-backup": "premium",
+  "fallback-cheap": "disabled",
   "fallback-premium": "disabled",
 };
 

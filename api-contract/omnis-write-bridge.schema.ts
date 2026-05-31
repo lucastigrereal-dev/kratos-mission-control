@@ -15,10 +15,10 @@ import { z } from "zod";
 // ── Execution Mode ────────────────────────────────────────────────────────────
 
 export const ExecutionModeSchema = z.enum([
-  "dry_run",           // Simula sem executar — SEMPRE disponível
-  "human_gate",        // Aguarda aprovação humana antes de executar
-  "mock",              // Resposta mock, nunca chega ao OMNIS real
-  "live_unavailable",  // OMNIS não está acessível
+  "dry_run", // Simula sem executar — SEMPRE disponível
+  "human_gate", // Aguarda aprovação humana antes de executar
+  "mock", // Resposta mock, nunca chega ao OMNIS real
+  "live_unavailable", // OMNIS não está acessível
 ]);
 export type ExecutionMode = z.infer<typeof ExecutionModeSchema>;
 
@@ -54,13 +54,13 @@ export type ExecutionRequest = z.infer<typeof ExecutionRequestSchema>;
 // ── Execution Status ──────────────────────────────────────────────────────────
 
 export const ExecutionStatusSchema = z.enum([
-  "pending_approval",  // Aguardando Lucas aprovar
-  "approved",          // Aprovado, aguardando envio
-  "dry_run_complete",  // Dry-run concluído (mock)
-  "sent",              // Enviado ao OMNIS (apenas quando live disponível)
-  "rejected",          // Rejeitado pelo gate de aprovação
-  "error",             // Erro no processamento
-  "live_unavailable",  // OMNIS não acessível
+  "pending_approval", // Aguardando Lucas aprovar
+  "approved", // Aprovado, aguardando envio
+  "dry_run_complete", // Dry-run concluído (mock)
+  "sent", // Enviado ao OMNIS (apenas quando live disponível)
+  "rejected", // Rejeitado pelo gate de aprovação
+  "error", // Erro no processamento
+  "live_unavailable", // OMNIS não acessível
 ]);
 export type ExecutionStatus = z.infer<typeof ExecutionStatusSchema>;
 
@@ -73,13 +73,15 @@ export const ExecutionResponseSchema = z.object({
   /** Payload exato que seria enviado ao OMNIS */
   payload_preview: z.record(z.unknown()).optional(),
   /** Resposta mock do OMNIS (dry_run / mock modes) */
-  mock_response: z.object({
-    estimated_duration_ms: z.number().optional(),
-    estimated_tokens: z.number().optional(),
-    affected_skills: z.array(z.string()).default([]),
-    warnings: z.array(z.string()).default([]),
-    note: z.string().optional(),
-  }).optional(),
+  mock_response: z
+    .object({
+      estimated_duration_ms: z.number().optional(),
+      estimated_tokens: z.number().optional(),
+      affected_skills: z.array(z.string()).default([]),
+      warnings: z.array(z.string()).default([]),
+      note: z.string().optional(),
+    })
+    .optional(),
   /** Mensagem de erro se status = error */
   error_message: z.string().optional(),
   /** Source para SourceBadge */
@@ -98,11 +100,15 @@ export const HumanApprovalGateSchema = z.object({
   risk_reasons: z.array(z.string()).default([]),
   requires_confirmation: z.boolean().default(true),
   /** Checklist de confirmação que Lucas deve marcar */
-  checklist: z.array(z.object({
-    id: z.string(),
-    label: z.string(),
-    required: z.boolean().default(true),
-  })).default([]),
+  checklist: z
+    .array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        required: z.boolean().default(true),
+      }),
+    )
+    .default([]),
   status: z.enum(["pending", "approved", "rejected"]).default("pending"),
   decided_at: z.string().datetime().optional(),
   decided_by: z.string().optional(),
@@ -127,11 +133,36 @@ export type WriteBridgeConfig = z.infer<typeof WriteBridgeConfigSchema>;
 
 /** Skills pré-definidas disponíveis para envio dry-run */
 export const QUICK_COMMANDS = [
-  { id: "jarvis-morning", label: "Briefing Matinal", skill: "jarvis-morning", risk: "low" as const },
-  { id: "jarvis-router", label: "Classificar Intenção", skill: "jarvis-router", risk: "low" as const },
-  { id: "content-create", label: "Criar Conteúdo", skill: "content-creator", risk: "medium" as const },
-  { id: "lead-qualify", label: "Qualificar Lead", skill: "lead-qualifier", risk: "medium" as const },
-  { id: "memory-write", label: "Escrever Memória", skill: "jarvis-memory-write", risk: "high" as const },
+  {
+    id: "jarvis-morning",
+    label: "Briefing Matinal",
+    skill: "jarvis-morning",
+    risk: "low" as const,
+  },
+  {
+    id: "jarvis-router",
+    label: "Classificar Intenção",
+    skill: "jarvis-router",
+    risk: "low" as const,
+  },
+  {
+    id: "content-create",
+    label: "Criar Conteúdo",
+    skill: "content-creator",
+    risk: "medium" as const,
+  },
+  {
+    id: "lead-qualify",
+    label: "Qualificar Lead",
+    skill: "lead-qualifier",
+    risk: "medium" as const,
+  },
+  {
+    id: "memory-write",
+    label: "Escrever Memória",
+    skill: "jarvis-memory-write",
+    risk: "high" as const,
+  },
 ] as const;
 
 export type QuickCommandId = (typeof QUICK_COMMANDS)[number]["id"];

@@ -5,14 +5,14 @@ import { z } from "zod";
  * Standardizes error codes across all server functions.
  */
 export const ApiErrorCodeSchema = z.enum([
-  "missing_config",       // Required env var or config absent
+  "missing_config", // Required env var or config absent
   "external_unavailable", // GitHub/OMNIS/Akasha offline
-  "stale_data",           // Data older than acceptable threshold
-  "validation_error",     // Zod schema validation failed
-  "forbidden_action",     // OMNIS execution attempt, write to read-only resource
-  "internal_error",       // Unexpected error in store or handler
-  "not_found",            // Resource not found (null return)
-  "rate_limited",         // External API rate limit hit
+  "stale_data", // Data older than acceptable threshold
+  "validation_error", // Zod schema validation failed
+  "forbidden_action", // OMNIS execution attempt, write to read-only resource
+  "internal_error", // Unexpected error in store or handler
+  "not_found", // Resource not found (null return)
+  "rate_limited", // External API rate limit hit
 ]);
 
 export type ApiErrorCode = z.infer<typeof ApiErrorCodeSchema>;
@@ -55,11 +55,7 @@ const NETWORK_ERROR_PATTERNS = [
   "timeout",
 ];
 
-const RATE_LIMIT_PATTERNS = [
-  "429",
-  "rate limit",
-  "too many requests",
-];
+const RATE_LIMIT_PATTERNS = ["429", "rate limit", "too many requests"];
 
 export function classifyError(error: unknown): ApiErrorCode {
   if (!(error instanceof Error)) return "internal_error";
