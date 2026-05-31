@@ -9,9 +9,11 @@ export type AkashaSearchResultSerializable = Omit<
 > & { metadata?: SerializableMetadata };
 
 export interface SearchAkashaEnvelope {
-  data: (Omit<AkashaSearchResponse, "results"> & {
-    results: AkashaSearchResultSerializable[];
-  }) | null;
+  data:
+    | (Omit<AkashaSearchResponse, "results"> & {
+        results: AkashaSearchResultSerializable[];
+      })
+    | null;
   error: string | null;
 }
 

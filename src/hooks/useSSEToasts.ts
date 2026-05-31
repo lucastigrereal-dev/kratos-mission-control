@@ -43,9 +43,7 @@ export function useSSEToasts(): void {
         if (!seenRef.current.has(key)) {
           seenRef.current.add(key);
           toast.warning(`Aprovação necessária — ${m.title}`, {
-            description:
-              m.approval_reason ??
-              "Missão aguardando aprovação para continuar.",
+            description: m.approval_reason ?? "Missão aguardando aprovação para continuar.",
             duration: TOAST_DURATION_GUARDRAIL,
           });
         }

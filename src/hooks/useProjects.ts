@@ -13,19 +13,15 @@ import {
   type ProjectsIslandResult,
   type ProjectDataSource,
 } from "../../api-contract/project.schema";
-import type {
-  Project,
-  CreateProject,
-  UpdateProject,
-} from "../../api-contract/project.schema";
+import type { Project, CreateProject, UpdateProject } from "../../api-contract/project.schema";
 import type { DataSource } from "../../api-contract/source-badge.schema";
 
 // ── useProjectsAPI — Python backend (W2) ─────────────────────────────────────
 
 /** Map backend source string to frontend DataSource (source-badge) */
 function toDataSource(src: ProjectDataSource): DataSource {
-  if (src === "live")   return "live";
-  if (src === "mock")   return "mock";
+  if (src === "live") return "live";
+  if (src === "mock") return "mock";
   if (src === "cached") return "cache";
   return "partial";
 }
@@ -50,22 +46,22 @@ export function useProjectsAPI(): UseProjectsAPIResult {
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey:             ["projects", "api"],
-    queryFn:              fetchProjectsFromAPI,
-    staleTime:            30_000,
-    refetchInterval:      60_000,
-    retry:                1,
+    queryKey: ["projects", "api"],
+    queryFn: fetchProjectsFromAPI,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
   const sourceType = toDataSource(query.data?.source ?? "mock");
 
   return {
-    projects:  query.data ?? null,
+    projects: query.data ?? null,
     sourceType,
     isLoading: query.isLoading,
-    isError:   query.isError,
-    refetch:   () => void qc.invalidateQueries({ queryKey: ["projects", "api"] }),
+    isError: query.isError,
+    refetch: () => void qc.invalidateQueries({ queryKey: ["projects", "api"] }),
   };
 }
 
@@ -123,10 +119,7 @@ export function useCreateProject() {
         criadoEm: now,
         atualizadoEm: now,
       };
-      queryClient.setQueryData<Project[]>(
-        projectKeys.all,
-        (old) => [...(old ?? []), optimistic],
-      );
+      queryClient.setQueryData<Project[]>(projectKeys.all, (old) => [...(old ?? []), optimistic]);
       return { previous };
     },
     onError: (_err, _vars, context) => {
@@ -159,9 +152,7 @@ export function useUpdateProject() {
       const previous = queryClient.getQueryData<Project[]>(projectKeys.all);
       queryClient.setQueryData<Project[]>(projectKeys.all, (old) =>
         (old ?? []).map((p) =>
-          p.id === id
-            ? { ...p, ...input, atualizadoEm: new Date().toISOString() }
-            : p,
+          p.id === id ? { ...p, ...input, atualizadoEm: new Date().toISOString() } : p,
         ),
       );
       return { previous };

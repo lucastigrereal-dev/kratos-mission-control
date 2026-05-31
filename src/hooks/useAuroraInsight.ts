@@ -29,7 +29,7 @@ export function useAuroraInsight(): UseAuroraInsightResult {
   const query = useQuery({
     queryKey: ["aurora-insight"],
     queryFn: fetchAuroraInsight,
-    staleTime: 60_000,        // revalida a cada 60s — OMNIS atualiza em ciclos
+    staleTime: 60_000, // revalida a cada 60s — OMNIS atualiza em ciclos
     refetchInterval: 120_000, // poll a cada 2min enquanto painel aberto
     retry: 1,
   });

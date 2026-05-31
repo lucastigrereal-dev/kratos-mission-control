@@ -25,8 +25,8 @@ interface HealthEnvelope {
   error: ApiError | null;
 }
 
-export const getWorkerHealth = createServerFn({ method: "GET" })
-  .handler(async (): Promise<HealthEnvelope> => {
+export const getWorkerHealth = createServerFn({ method: "GET" }).handler(
+  async (): Promise<HealthEnvelope> => {
     try {
       const svc = await getServicesHealthSummary();
       const payload: HealthCheck = {
@@ -52,4 +52,5 @@ export const getWorkerHealth = createServerFn({ method: "GET" })
         },
       };
     }
-  });
+  },
+);

@@ -44,10 +44,16 @@ export function useAppointment(id: string) {
 
 export function useCreateAppointment() {
   const queryClient = useQueryClient();
-  return useMutation<Appointment, Error, CreateAppointment, { previous: Appointment[] | undefined }>({
+  return useMutation<
+    Appointment,
+    Error,
+    CreateAppointment,
+    { previous: Appointment[] | undefined }
+  >({
     mutationFn: async (input) => {
       const result = await createAppointment({ data: input });
-      if (result.error || !result.data) throw new Error(result.error ?? "Falha ao criar compromisso");
+      if (result.error || !result.data)
+        throw new Error(result.error ?? "Falha ao criar compromisso");
       return result.data;
     },
     // W5-B3: Optimistic insert — appointment appears immediately in agenda
@@ -67,10 +73,10 @@ export function useCreateAppointment() {
         criadoEm: now,
         atualizadoEm: now,
       };
-      queryClient.setQueryData<Appointment[]>(
-        appointmentKeys.all,
-        (old) => [...(old ?? []), optimistic],
-      );
+      queryClient.setQueryData<Appointment[]>(appointmentKeys.all, (old) => [
+        ...(old ?? []),
+        optimistic,
+      ]);
       return { previous };
     },
     onError: (_err, _vars, context) => {
@@ -103,9 +109,7 @@ export function useUpdateAppointment() {
       const previous = queryClient.getQueryData<Appointment[]>(appointmentKeys.all);
       queryClient.setQueryData<Appointment[]>(appointmentKeys.all, (old) =>
         (old ?? []).map((a) =>
-          a.id === id
-            ? { ...a, ...input, atualizadoEm: new Date().toISOString() }
-            : a,
+          a.id === id ? { ...a, ...input, atualizadoEm: new Date().toISOString() } : a,
         ),
       );
       return { previous };

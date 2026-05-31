@@ -14,9 +14,9 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 // ── Constantes ────────────────────────────────────────────────────────────────
 
 const BACKEND_HEALTH_URL = "http://localhost:5100/health";
-const POLL_INTERVAL_MS   = 30_000;  // poll a cada 30s
-const OFFLINE_THRESHOLD  = 2;       // falhas consecutivas de rede → "offline"
-const FETCH_TIMEOUT_MS   = 5_000;   // timeout por tentativa
+const POLL_INTERVAL_MS = 30_000; // poll a cada 30s
+const OFFLINE_THRESHOLD = 2; // falhas consecutivas de rede → "offline"
+const FETCH_TIMEOUT_MS = 5_000; // timeout por tentativa
 
 // ── Tipos públicos ────────────────────────────────────────────────────────────
 
@@ -33,12 +33,17 @@ export interface BackendHealthState {
 
 // ── Fetch interno ─────────────────────────────────────────────────────────────
 
-interface PingOk   { reachable: true;  degraded: boolean }
-interface PingFail { reachable: false }
+interface PingOk {
+  reachable: true;
+  degraded: boolean;
+}
+interface PingFail {
+  reachable: false;
+}
 type PingResult = PingOk | PingFail;
 
 async function pingBackend(): Promise<PingResult> {
-  const ctrl  = new AbortController();
+  const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   try {
     const res = await fetch(BACKEND_HEALTH_URL, { signal: ctrl.signal });
@@ -48,11 +53,11 @@ async function pingBackend(): Promise<PingResult> {
       return { reachable: true, degraded: true };
     }
 
-    const json = await res.json() as Record<string, unknown>;
+    const json = (await res.json()) as Record<string, unknown>;
     const apiStatus = String(
       (json["collector_status"] as string | undefined) ??
-      ((json["data"] as Record<string, unknown> | undefined)?.["status"]) ??
-      "unknown",
+        (json["data"] as Record<string, unknown> | undefined)?.["status"] ??
+        "unknown",
     );
 
     return { reachable: true, degraded: apiStatus !== "ok" };
@@ -70,17 +75,17 @@ export function useBackendHealth(): BackendHealthState {
   const qc = useQueryClient();
 
   const [consecutiveFails, setConsecutiveFails] = useState(0);
-  const [lastSeen, setLastSeen]                 = useState<Date | null>(null);
+  const [lastSeen, setLastSeen] = useState<Date | null>(null);
 
   // Ref para evitar double-trigger do efeito quando dataUpdatedAt não muda
   const prevTickRef = useRef<number>(0);
 
   const query = useQuery({
-    queryKey:          ["backend", "health"],
-    queryFn:           pingBackend,
-    refetchInterval:   POLL_INTERVAL_MS,
-    retry:             false,
-    staleTime:         25_000,
+    queryKey: ["backend", "health"],
+    queryFn: pingBackend,
+    refetchInterval: POLL_INTERVAL_MS,
+    retry: false,
+    staleTime: 25_000,
     refetchOnWindowFocus: false,
   });
 
@@ -102,13 +107,7 @@ export function useBackendHealth(): BackendHealthState {
     } else if (query.isError) {
       setConsecutiveFails((n) => n + 1);
     }
-  }, [
-    query.dataUpdatedAt,
-    query.errorUpdatedAt,
-    query.isSuccess,
-    query.isError,
-    query.data,
-  ]);
+  }, [query.dataUpdatedAt, query.errorUpdatedAt, query.isSuccess, query.isError, query.data]);
 
   // ── Retry manual ──────────────────────────────────────────────────────────
   const retry = useCallback(() => {

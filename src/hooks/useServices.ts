@@ -36,7 +36,10 @@ export interface WorkerHealthData {
 export function useWorkerHealth() {
   const qc = useQueryClient();
 
-  const query = useQuery<{ data: WorkerHealthData | null; error: { code: string; message: string } | null }>({
+  const query = useQuery<{
+    data: WorkerHealthData | null;
+    error: { code: string; message: string } | null;
+  }>({
     queryKey: ["worker", "health"],
     queryFn: () => getWorkerHealth(),
     staleTime: 15_000,

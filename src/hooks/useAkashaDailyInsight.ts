@@ -26,28 +26,32 @@ export interface AkashaDailyInsight {
 
 const STATIC_INSIGHTS: AkashaDailyInsight[] = [
   {
-    content: "Você tem poder sobre sua mente, não sobre os eventos externos. Perceba isso e encontrará sua força.",
+    content:
+      "Você tem poder sobre sua mente, não sobre os eventos externos. Perceba isso e encontrará sua força.",
     source: "Marco Aurélio · Meditações",
     collection: "filosofia",
     score: 1,
     isStatic: true,
   },
   {
-    content: "Não busques que os acontecimentos sejam como desejas, mas deseja os acontecimentos tal como são e encontrarás tranquilidade.",
+    content:
+      "Não busques que os acontecimentos sejam como desejas, mas deseja os acontecimentos tal como são e encontrarás tranquilidade.",
     source: "Epicteto · Enchiridion",
     collection: "filosofia",
     score: 1,
     isStatic: true,
   },
   {
-    content: "Cada manhã ao levantar, pense no privilégio que é estar vivo: respirar, pensar, desfrutar, amar.",
+    content:
+      "Cada manhã ao levantar, pense no privilégio que é estar vivo: respirar, pensar, desfrutar, amar.",
     source: "Marco Aurélio · Meditações",
     collection: "filosofia",
     score: 1,
     isStatic: true,
   },
   {
-    content: "Concentre-se em pequenas melhorias diárias. 1% melhor a cada dia = 37× melhor ao fim de um ano.",
+    content:
+      "Concentre-se em pequenas melhorias diárias. 1% melhor a cada dia = 37× melhor ao fim de um ano.",
     source: "James Clear · Hábitos Atômicos",
     collection: "performance",
     score: 1,
@@ -61,14 +65,16 @@ const STATIC_INSIGHTS: AkashaDailyInsight[] = [
     isStatic: true,
   },
   {
-    content: "Não é que tenhamos pouco tempo, mas que desperdiçamos muito. A vida é longa o suficiente para quem a usa bem.",
+    content:
+      "Não é que tenhamos pouco tempo, mas que desperdiçamos muito. A vida é longa o suficiente para quem a usa bem.",
     source: "Sêneca · De Brevitate Vitae",
     collection: "filosofia",
     score: 1,
     isStatic: true,
   },
   {
-    content: "A excelência não é um ato, mas um hábito. O que fazemos repetidamente — isso é o que somos.",
+    content:
+      "A excelência não é um ato, mas um hábito. O que fazemos repetidamente — isso é o que somos.",
     source: "Aristóteles",
     collection: "filosofia",
     score: 1,

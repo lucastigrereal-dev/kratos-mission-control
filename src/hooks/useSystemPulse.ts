@@ -4,35 +4,47 @@ import type { DataSource } from "../../api-contract/source-badge.schema";
 import { apiGet } from "../lib/api/client";
 
 // --- Schema do /live/snapshot (campos reais do backend) ---
-const CollectorStatusEntrySchema = z.object({
-  source: z.string().optional(),
-  status: z.string().optional(),
-  cpu_percent: z.number().optional(),
-  memory_percent: z.number().optional(),
-  total: z.number().optional(),
-  running: z.number().optional(),
-  unhealthy: z.number().optional(),
-  error: z.string().optional(),
-}).catchall(z.unknown());
+const CollectorStatusEntrySchema = z
+  .object({
+    source: z.string().optional(),
+    status: z.string().optional(),
+    cpu_percent: z.number().optional(),
+    memory_percent: z.number().optional(),
+    total: z.number().optional(),
+    running: z.number().optional(),
+    unhealthy: z.number().optional(),
+    error: z.string().optional(),
+  })
+  .catchall(z.unknown());
 
-const SnapshotDataSchema = z.object({
-  context: z.object({
-    project: z.string().optional(),
-    focus_state: z.string().optional(),
-    drift_risk: z.enum(["low", "medium", "high"]).optional(),
-  }).optional(),
-  collector_status: z.record(z.string(), CollectorStatusEntrySchema).optional(),
-  _live_meta: z.object({
-    mode: z.string().optional(),
-    degraded_count: z.number().optional(),
-    build_time_ms: z.number().optional(),
-  }).optional(),
-}).catchall(z.unknown());
+const SnapshotDataSchema = z
+  .object({
+    context: z
+      .object({
+        project: z.string().optional(),
+        focus_state: z.string().optional(),
+        drift_risk: z.enum(["low", "medium", "high"]).optional(),
+      })
+      .optional(),
+    collector_status: z.record(z.string(), CollectorStatusEntrySchema).optional(),
+    _live_meta: z
+      .object({
+        mode: z.string().optional(),
+        degraded_count: z.number().optional(),
+        build_time_ms: z.number().optional(),
+      })
+      .optional(),
+  })
+  .catchall(z.unknown());
 
-const SnapshotEnvelopeSchema = z.object({
-  timestamp: z.string().optional(),
-  _live_meta: z.object({ mode: z.string().optional(), degraded_count: z.number().optional() }).optional(),
-}).catchall(z.unknown());
+const SnapshotEnvelopeSchema = z
+  .object({
+    timestamp: z.string().optional(),
+    _live_meta: z
+      .object({ mode: z.string().optional(), degraded_count: z.number().optional() })
+      .optional(),
+  })
+  .catchall(z.unknown());
 
 // --- Tipos exportados ---
 export type SystemHealth = "healthy" | "degraded" | "critical";
@@ -86,9 +98,8 @@ async function fetchSnapshot(): Promise<{ pulse: SystemPulseData | null; sourceT
 
   const payload = parsed.data;
   const meta = payload._live_meta;
-  const sourceType: DataSource = meta?.mode === "live" ? "live"
-    : meta?.mode === "degraded" ? "cache"
-    : "live";
+  const sourceType: DataSource =
+    meta?.mode === "live" ? "live" : meta?.mode === "degraded" ? "cache" : "live";
 
   // Extract collector data from the real backend shape (dict of named collectors)
   const collectors = (payload.collector_status ?? {}) as Record<string, CollectorDictEntry>;
@@ -115,7 +126,16 @@ async function fetchSnapshot(): Promise<{ pulse: SystemPulseData | null; sourceT
   const health = deriveHealth(cpu, ram);
 
   return {
-    pulse: { cpuPercent: cpu, ramPercent: ram, dockerRunning, dockerTotal, gitDirty, gitBranch, health, alerts },
+    pulse: {
+      cpuPercent: cpu,
+      ramPercent: ram,
+      dockerRunning,
+      dockerTotal,
+      gitDirty,
+      gitBranch,
+      health,
+      alerts,
+    },
     sourceType,
   };
 }

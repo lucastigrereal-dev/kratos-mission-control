@@ -7,11 +7,7 @@
  */
 
 import { useState, useCallback } from "react";
-import {
-  previewCommand,
-  sendDryRun,
-  getWriteBridgeConfig,
-} from "@/lib/omnis-write-bridge";
+import { previewCommand, sendDryRun, getWriteBridgeConfig } from "@/lib/omnis-write-bridge";
 import type {
   MissionCommand,
   ExecutionResponse,
@@ -22,13 +18,13 @@ import type {
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type BridgePhase =
-  | "idle"          // nenhum comando digitado
-  | "previewing"    // comando digitado, aguardando preview
-  | "gate_pending"  // preview feito, aguardando aprovação humana
-  | "executing"     // aprovado, executando dry-run
-  | "done"          // dry-run completo
-  | "rejected"      // gate rejeitado
-  | "error";        // erro de validação
+  | "idle" // nenhum comando digitado
+  | "previewing" // comando digitado, aguardando preview
+  | "gate_pending" // preview feito, aguardando aprovação humana
+  | "executing" // aprovado, executando dry-run
+  | "done" // dry-run completo
+  | "rejected" // gate rejeitado
+  | "error"; // erro de validação
 
 export interface OmnisWriteBridgeState {
   phase: BridgePhase;
@@ -60,17 +56,20 @@ export function useOmnisWriteBridge(targetSkill?: string): OmnisWriteBridgeState
   const [dryRunResponse, setDryRunResponse] = useState<ExecutionResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const setCommandText = useCallback((text: string) => {
-    setCommandTextState(text);
-    if (phase !== "idle" && phase !== "previewing") {
-      // reset se estava em fase avançada
-      setPhase("idle");
-      setPreviewResponse(null);
-      setGate(null);
-      setDryRunResponse(null);
-      setError(null);
-    }
-  }, [phase]);
+  const setCommandText = useCallback(
+    (text: string) => {
+      setCommandTextState(text);
+      if (phase !== "idle" && phase !== "previewing") {
+        // reset se estava em fase avançada
+        setPhase("idle");
+        setPreviewResponse(null);
+        setGate(null);
+        setDryRunResponse(null);
+        setError(null);
+      }
+    },
+    [phase],
+  );
 
   const preview = useCallback(() => {
     const command: MissionCommand = {
@@ -95,24 +94,27 @@ export function useOmnisWriteBridge(targetSkill?: string): OmnisWriteBridgeState
     setPhase("gate_pending");
   }, [commandText, targetSkill]);
 
-  const approveGate = useCallback((checkedIds: string[]) => {
-    if (!gate) return;
+  const approveGate = useCallback(
+    (checkedIds: string[]) => {
+      if (!gate) return;
 
-    // Verificar que todos os itens required estão marcados
-    const requiredIds = gate.checklist.filter((c) => c.required).map((c) => c.id);
-    const allRequiredChecked = requiredIds.every((id) => checkedIds.includes(id));
+      // Verificar que todos os itens required estão marcados
+      const requiredIds = gate.checklist.filter((c) => c.required).map((c) => c.id);
+      const allRequiredChecked = requiredIds.every((id) => checkedIds.includes(id));
 
-    if (!allRequiredChecked) {
-      setError("Marque todos os itens obrigatórios antes de aprovar");
-      return;
-    }
+      if (!allRequiredChecked) {
+        setError("Marque todos os itens obrigatórios antes de aprovar");
+        return;
+      }
 
-    setGate((prev) => prev ? { ...prev, status: "approved" } : null);
-    setError(null);
-  }, [gate]);
+      setGate((prev) => (prev ? { ...prev, status: "approved" } : null));
+      setError(null);
+    },
+    [gate],
+  );
 
   const rejectGate = useCallback(() => {
-    setGate((prev) => prev ? { ...prev, status: "rejected" } : null);
+    setGate((prev) => (prev ? { ...prev, status: "rejected" } : null));
     setPhase("rejected");
   }, []);
 
@@ -153,9 +155,11 @@ export function useOmnisWriteBridge(targetSkill?: string): OmnisWriteBridgeState
 
   // Source badge derivado do estado
   const sourceBadge: OmnisWriteBridgeState["sourceBadge"] =
-    dryRunResponse?.source === "dry_run" ? "dry_run"
-    : config.omnis_base_url_configured === false ? "live_unavailable"
-    : "mock";
+    dryRunResponse?.source === "dry_run"
+      ? "dry_run"
+      : config.omnis_base_url_configured === false
+        ? "live_unavailable"
+        : "mock";
 
   return {
     phase,

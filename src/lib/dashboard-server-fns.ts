@@ -16,8 +16,8 @@ interface DashboardSnapshotEnvelope {
   meta: SourceBadgeMeta;
 }
 
-export const getDashboardSnapshot = createServerFn({ method: "GET" })
-  .handler(async (): Promise<DashboardSnapshotEnvelope> => {
+export const getDashboardSnapshot = createServerFn({ method: "GET" }).handler(
+  async (): Promise<DashboardSnapshotEnvelope> => {
     const now = new Date().toISOString();
     const meta: SourceBadgeMeta = {
       source: "live",
@@ -32,18 +32,22 @@ export const getDashboardSnapshot = createServerFn({ method: "GET" })
       const svc = await getServicesHealthSummary();
 
       // Repos
-      const repoDigests = (await Promise.all(listTrackedRepos().map(async (r) => {
-        const gh = await getRepoStatus("lucastigrereal-dev", r);
-        if (!gh) return null;
-        return {
-          nome: gh.nome,
-          nomeCompleto: gh.nomeCompleto,
-          url: gh.url,
-          openPRs: gh.prs.filter((p) => p.status === "open").length,
-          openIssues: gh.openIssues,
-          ultimoPush: gh.ultimoPush,
-        };
-      }))).filter(Boolean);
+      const repoDigests = (
+        await Promise.all(
+          listTrackedRepos().map(async (r) => {
+            const gh = await getRepoStatus("lucastigrereal-dev", r);
+            if (!gh) return null;
+            return {
+              nome: gh.nome,
+              nomeCompleto: gh.nomeCompleto,
+              url: gh.url,
+              openPRs: gh.prs.filter((p) => p.status === "open").length,
+              openIssues: gh.openIssues,
+              ultimoPush: gh.ultimoPush,
+            };
+          }),
+        )
+      ).filter(Boolean);
 
       // Context
       const ctx = getLatest();
@@ -59,7 +63,11 @@ export const getDashboardSnapshot = createServerFn({ method: "GET" })
           { label: "Serviços ativos", value: `${svc.live}/${svc.total}`, trend: "stable" },
           { label: "Repositórios", value: `${repoDigests.length}`, detail: "tracked" },
           { label: "Confiança", value: `${ctx.confidence}%`, detail: ctx.project },
-          { label: "Foco", value: ctx.focusStatus === "on_focus" ? "Em foco" : "Desviado", trend: ctx.focusStatus === "on_focus" ? "up" : "down" },
+          {
+            label: "Foco",
+            value: ctx.focusStatus === "on_focus" ? "Em foco" : "Desviado",
+            trend: ctx.focusStatus === "on_focus" ? "up" : "down",
+          },
         ],
         services: {
           total: svc.total,
@@ -70,7 +78,11 @@ export const getDashboardSnapshot = createServerFn({ method: "GET" })
         },
         repos: repoDigests as DashboardSnapshotData["repos"],
         next_actions: [
-          { action: ctx.reasons[0] ?? "Definir próximo passo", project: ctx.project, priority: "high" },
+          {
+            action: ctx.reasons[0] ?? "Definir próximo passo",
+            project: ctx.project,
+            priority: "high",
+          },
         ],
         health,
         updated_at: now,
@@ -82,7 +94,11 @@ export const getDashboardSnapshot = createServerFn({ method: "GET" })
         meta.stale = true;
         return {
           data: null,
-          error: createApiError("validation_error", "Dados do dashboard inválidos", parsed.error.message),
+          error: createApiError(
+            "validation_error",
+            "Dados do dashboard inválidos",
+            parsed.error.message,
+          ),
           meta,
         };
       }
@@ -98,4 +114,5 @@ export const getDashboardSnapshot = createServerFn({ method: "GET" })
         meta,
       };
     }
-  });
+  },
+);

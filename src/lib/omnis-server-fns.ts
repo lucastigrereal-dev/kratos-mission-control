@@ -1,7 +1,17 @@
 import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
-import { OmnisStatusSchema, type OmnisStatus, type OmnisCrew, type OmnisJob } from "../../api-contract/omnis.schema";
-import { getOmnisStatus, getOmnisServiceHealth, getOmnisCrewStatus, getOmnisRecentJobs } from "../../backend/omnis/store";
+import {
+  OmnisStatusSchema,
+  type OmnisStatus,
+  type OmnisCrew,
+  type OmnisJob,
+} from "../../api-contract/omnis.schema";
+import {
+  getOmnisStatus,
+  getOmnisServiceHealth,
+  getOmnisCrewStatus,
+  getOmnisRecentJobs,
+} from "../../backend/omnis/store";
 
 type Envelope<T> = { data: T | null; error: string | null };
 
@@ -26,12 +36,13 @@ async function fetchOmnisPythonStatus(): Promise<{
 }> {
   const res = await fetch(`${OMNIS_PYTHON_URL}/omnis/status`);
   if (!res.ok) throw new Error(`OMNIS Python backend ${res.status}`);
-  const json = await res.json() as { data?: PythonStatusData };
+  const json = (await res.json()) as { data?: PythonStatusData };
   const d = json?.data;
   return {
     test_count: typeof d?.test_count === "number" ? d.test_count : undefined,
     atualizadoEm: d?.state_updated_at ?? undefined,
-    workflows_registered: typeof d?.workflows_available === "number" ? d.workflows_available : undefined,
+    workflows_registered:
+      typeof d?.workflows_available === "number" ? d.workflows_available : undefined,
     active_mission_title: d?.active_mission_title ?? undefined,
     last_run_id: d?.last_run_id ?? undefined,
     last_run_status: d?.last_run_status ?? undefined,
@@ -59,8 +70,12 @@ export const fetchOmnisStatus = createServerFn({ method: "GET" }).handler(
         ...mock,
         ...(live.test_count != null ? { test_count: live.test_count } : {}),
         ...(live.atualizadoEm ? { atualizadoEm: live.atualizadoEm } : {}),
-        ...(live.workflows_registered != null ? { workflows_registered: live.workflows_registered } : {}),
-        ...(live.active_mission_title != null ? { active_mission_title: live.active_mission_title } : {}),
+        ...(live.workflows_registered != null
+          ? { workflows_registered: live.workflows_registered }
+          : {}),
+        ...(live.active_mission_title != null
+          ? { active_mission_title: live.active_mission_title }
+          : {}),
         ...(live.last_run_id != null ? { last_run_id: live.last_run_id } : {}),
         ...(live.last_run_status != null ? { last_run_status: live.last_run_status } : {}),
       };
@@ -70,7 +85,10 @@ export const fetchOmnisStatus = createServerFn({ method: "GET" }).handler(
       }
       return { data: parsed.data, error: null };
     } catch (e) {
-      return { data: null, error: e instanceof Error ? e.message : "Falha ao buscar status do OMNIS" };
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Falha ao buscar status do OMNIS",
+      };
     }
   },
 );
@@ -80,7 +98,10 @@ export const fetchOmnisHealth = createServerFn({ method: "GET" }).handler(
     try {
       return { data: getOmnisServiceHealth(), error: null };
     } catch (e) {
-      return { data: null, error: e instanceof Error ? e.message : "Falha ao buscar saúde do OMNIS" };
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Falha ao buscar saúde do OMNIS",
+      };
     }
   },
 );
@@ -90,7 +111,10 @@ export const fetchOmnisCrews = createServerFn({ method: "GET" }).handler(
     try {
       return { data: getOmnisCrewStatus(), error: null };
     } catch (e) {
-      return { data: null, error: e instanceof Error ? e.message : "Falha ao buscar crews do OMNIS" };
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Falha ao buscar crews do OMNIS",
+      };
     }
   },
 );
@@ -101,12 +125,13 @@ export const fetchOmnisJobs = createServerFn({ method: "GET" })
       limit: z.number().int().min(1).max(20).optional().default(5),
     }),
   )
-  .handler(
-    async ({ data }: { data: { limit?: number } }): Promise<Envelope<OmnisJob[]>> => {
-      try {
-        return { data: getOmnisRecentJobs(data.limit ?? 5), error: null };
-      } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao buscar jobs do OMNIS" };
-      }
-    },
-  );
+  .handler(async ({ data }: { data: { limit?: number } }): Promise<Envelope<OmnisJob[]>> => {
+    try {
+      return { data: getOmnisRecentJobs(data.limit ?? 5), error: null };
+    } catch (e) {
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Falha ao buscar jobs do OMNIS",
+      };
+    }
+  });

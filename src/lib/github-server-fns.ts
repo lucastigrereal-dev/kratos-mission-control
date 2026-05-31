@@ -13,7 +13,11 @@ export const getGithubRepo = createServerFn({ method: "GET" })
     }),
   )
   .handler(
-    async ({ data }: { data: { owner: string; repo: string } }): Promise<Envelope<GithubRepoStatus>> => {
+    async ({
+      data,
+    }: {
+      data: { owner: string; repo: string };
+    }): Promise<Envelope<GithubRepoStatus>> => {
       try {
         const status = await getRepoStatus(data.owner, data.repo);
         if (!status) {
@@ -25,7 +29,10 @@ export const getGithubRepo = createServerFn({ method: "GET" })
         }
         return { data: parsed.data, error: null };
       } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao buscar repositório" };
+        return {
+          data: null,
+          error: e instanceof Error ? e.message : "Falha ao buscar repositório",
+        };
       }
     },
   );

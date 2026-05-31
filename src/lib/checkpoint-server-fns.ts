@@ -39,20 +39,16 @@ export const getCheckpoint = createServerFn({ method: "GET" })
 
 export const createCheckpoint = createServerFn({ method: "POST" })
   .inputValidator(CreateCheckpointSchema)
-  .handler(
-    async ({ data }: { data: CreateCheckpoint }): Promise<Envelope<Checkpoint>> => {
-      try {
-        return { data: storeCreate(data), error: null };
-      } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao criar checkpoint" };
-      }
-    },
-  );
+  .handler(async ({ data }: { data: CreateCheckpoint }): Promise<Envelope<Checkpoint>> => {
+    try {
+      return { data: storeCreate(data), error: null };
+    } catch (e) {
+      return { data: null, error: e instanceof Error ? e.message : "Falha ao criar checkpoint" };
+    }
+  });
 
 export const updateCheckpoint = createServerFn({ method: "POST" })
-  .inputValidator(
-    UpdateCheckpointSchema.extend({ id: z.string().uuid() }),
-  )
+  .inputValidator(UpdateCheckpointSchema.extend({ id: z.string().uuid() }))
   .handler(
     async ({
       data,
@@ -63,7 +59,10 @@ export const updateCheckpoint = createServerFn({ method: "POST" })
         const { id, ...input } = data;
         return { data: storeUpdate(id, input) ?? null, error: null };
       } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao atualizar checkpoint" };
+        return {
+          data: null,
+          error: e instanceof Error ? e.message : "Falha ao atualizar checkpoint",
+        };
       }
     },
   );

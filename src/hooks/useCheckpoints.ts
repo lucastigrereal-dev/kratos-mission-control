@@ -48,7 +48,8 @@ export function useCreateCheckpoint() {
   return useMutation<Checkpoint, Error, CreateCheckpoint, { previous: Checkpoint[] | undefined }>({
     mutationFn: async (input) => {
       const result = await createCheckpoint({ data: input });
-      if (result.error || !result.data) throw new Error(result.error ?? "Falha ao criar checkpoint");
+      if (result.error || !result.data)
+        throw new Error(result.error ?? "Falha ao criar checkpoint");
       return result.data;
     },
     // W5-B3: Optimistic insert — item appears immediately, rolls back on error
@@ -67,10 +68,10 @@ export function useCreateCheckpoint() {
         criadoEm: now,
         atualizadoEm: now,
       };
-      queryClient.setQueryData<Checkpoint[]>(
-        checkpointKeys.all,
-        (old) => [...(old ?? []), optimistic],
-      );
+      queryClient.setQueryData<Checkpoint[]>(checkpointKeys.all, (old) => [
+        ...(old ?? []),
+        optimistic,
+      ]);
       return { previous };
     },
     onError: (_err, _vars, context) => {
@@ -104,9 +105,7 @@ export function useUpdateCheckpoint() {
       const previous = queryClient.getQueryData<Checkpoint[]>(checkpointKeys.all);
       queryClient.setQueryData<Checkpoint[]>(checkpointKeys.all, (old) =>
         (old ?? []).map((c) =>
-          c.id === id
-            ? { ...c, ...input, atualizadoEm: new Date().toISOString() }
-            : c,
+          c.id === id ? { ...c, ...input, atualizadoEm: new Date().toISOString() } : c,
         ),
       );
       return { previous };

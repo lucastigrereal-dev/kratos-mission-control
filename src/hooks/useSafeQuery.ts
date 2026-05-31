@@ -1,18 +1,14 @@
-import {
-  useQuery,
-  type QueryKey,
-  type UseQueryResult,
-} from "@tanstack/react-query"
-import { timeoutPromise } from "@/lib/resolve-with-fallback"
+import { useQuery, type QueryKey, type UseQueryResult } from "@tanstack/react-query";
+import { timeoutPromise } from "@/lib/resolve-with-fallback";
 
 type UseSafeQueryOptions<TData> = {
-  queryKey: QueryKey
-  queryFn: () => Promise<TData>
-  fallbackData?: TData
-  enabled?: boolean
-  staleTime?: number
-  timeoutMs?: number
-}
+  queryKey: QueryKey;
+  queryFn: () => Promise<TData>;
+  fallbackData?: TData;
+  enabled?: boolean;
+  staleTime?: number;
+  timeoutMs?: number;
+};
 
 export function useSafeQuery<TData>({
   queryKey,

@@ -27,11 +27,11 @@ const log = createLogger("sseClient");
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type SSEState =
-  | "idle"          // not yet connected
-  | "connecting"    // EventSource opened, waiting for first message
-  | "live"          // receiving events normally
-  | "reconnecting"  // error occurred, waiting before retry
-  | "dead";         // max retries exceeded — needs manual reconnect
+  | "idle" // not yet connected
+  | "connecting" // EventSource opened, waiting for first message
+  | "live" // receiving events normally
+  | "reconnecting" // error occurred, waiting before retry
+  | "dead"; // max retries exceeded — needs manual reconnect
 
 export interface SSEClientOptions {
   /** Base URL prefix (default: window.VITE_API_BASE_URL or localhost:5100) */
@@ -45,7 +45,7 @@ export interface SSEClientOptions {
 }
 
 type MessageCallback = (data: unknown) => void;
-type StateCallback   = (state: SSEState, retryCount: number) => void;
+type StateCallback = (state: SSEState, retryCount: number) => void;
 
 // ── Backoff schedule ──────────────────────────────────────────────────────────
 
@@ -75,23 +75,28 @@ export class SSEClient {
   private _destroyed = false;
 
   private _messageCallbacks: Set<MessageCallback> = new Set();
-  private _stateCallbacks:   Set<StateCallback>   = new Set();
+  private _stateCallbacks: Set<StateCallback> = new Set();
 
   constructor(path: string, options: SSEClientOptions = {}) {
     this.path = path;
-    this.baseUrl = options.baseUrl
-      ?? (typeof window !== "undefined"
-          ? (import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:5100")
-          : "http://localhost:5100");
-    this.maxRetries   = options.maxRetries   ?? 10;
-    this.heartbeatMs  = options.heartbeatMs  ?? 60_000;
+    this.baseUrl =
+      options.baseUrl ??
+      (typeof window !== "undefined"
+        ? (import.meta.env?.VITE_API_BASE_URL ?? "http://localhost:5100")
+        : "http://localhost:5100");
+    this.maxRetries = options.maxRetries ?? 10;
+    this.heartbeatMs = options.heartbeatMs ?? 60_000;
     this.withCredentials = options.withCredentials ?? false;
   }
 
   // ── Public API ──────────────────────────────────────────────────────────────
 
-  get state():      SSEState { return this._state; }
-  get retryCount(): number   { return this._retryCount; }
+  get state(): SSEState {
+    return this._state;
+  }
+  get retryCount(): number {
+    return this._retryCount;
+  }
 
   onMessage(cb: MessageCallback): () => void {
     this._messageCallbacks.add(cb);
@@ -137,7 +142,11 @@ export class SSEClient {
     this._state = next;
     log.debug("state →", { state: next, retries: this._retryCount });
     for (const cb of this._stateCallbacks) {
-      try { cb(next, this._retryCount); } catch { /* ignore */ }
+      try {
+        cb(next, this._retryCount);
+      } catch {
+        /* ignore */
+      }
     }
   }
 
@@ -176,11 +185,13 @@ export class SSEClient {
 
       // Parse and emit
       try {
-        const parsed: unknown = typeof evt.data === "string"
-          ? JSON.parse(evt.data)
-          : evt.data;
+        const parsed: unknown = typeof evt.data === "string" ? JSON.parse(evt.data) : evt.data;
         for (const cb of this._messageCallbacks) {
-          try { cb(parsed); } catch { /* ignore */ }
+          try {
+            cb(parsed);
+          } catch {
+            /* ignore */
+          }
         }
       } catch (parseErr) {
         log.warn("failed to parse SSE message", { raw: String(evt.data).slice(0, 100) });
@@ -196,9 +207,9 @@ export class SSEClient {
 
   private _closeES(): void {
     if (this._es) {
-      this._es.onopen    = null;
+      this._es.onopen = null;
       this._es.onmessage = null;
-      this._es.onerror   = null;
+      this._es.onerror = null;
       this._es.close();
       this._es = null;
     }

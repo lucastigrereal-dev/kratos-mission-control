@@ -63,7 +63,16 @@ export function assessRisk(command: MissionCommand): {
   let score = 0;
 
   // Palavras de alto risco
-  const highRisk = ["deletar", "remover", "apagar", "resetar", "migrar", "produção", "deploy", "secret"];
+  const highRisk = [
+    "deletar",
+    "remover",
+    "apagar",
+    "resetar",
+    "migrar",
+    "produção",
+    "deploy",
+    "secret",
+  ];
   const mediumRisk = ["escrever", "criar", "gerar", "publicar", "enviar", "postar"];
 
   const lowerCommand = command.command.toLowerCase();
@@ -89,11 +98,7 @@ export function assessRisk(command: MissionCommand): {
 
   if (score === 0) reasons.push("Comando de leitura/consulta — risco baixo");
 
-  const level =
-    score >= 6 ? "critical"
-    : score >= 3 ? "high"
-    : score >= 1 ? "medium"
-    : "low";
+  const level = score >= 6 ? "critical" : score >= 3 ? "high" : score >= 1 ? "medium" : "low";
 
   return { level, reasons };
 }
@@ -105,7 +110,11 @@ export function buildChecklist(
 ): HumanApprovalGate["checklist"] {
   const base = [
     { id: "read_command", label: "Li o comando e entendi o que ele faz", required: true },
-    { id: "confirm_scope", label: "O escopo está correto (não é mais amplo que necessário)", required: true },
+    {
+      id: "confirm_scope",
+      label: "O escopo está correto (não é mais amplo que necessário)",
+      required: true,
+    },
   ];
 
   if (riskLevel === "high" || riskLevel === "critical") {
@@ -116,9 +125,11 @@ export function buildChecklist(
   }
 
   if (riskLevel === "critical") {
-    base.push(
-      { id: "last_resort", label: "Não há forma menos arriscada de fazer isso agora", required: true },
-    );
+    base.push({
+      id: "last_resort",
+      label: "Não há forma menos arriscada de fazer isso agora",
+      required: true,
+    });
   }
 
   return base;
@@ -128,7 +139,13 @@ export function buildChecklist(
 
 export function generateMockResponse(command: MissionCommand): ExecutionResponse["mock_response"] {
   const quickCmd = QUICK_COMMANDS.find((q) => q.skill === command.target_skill);
-  const baseMs = quickCmd ? (quickCmd.risk === "high" ? 8000 : quickCmd.risk === "medium" ? 4000 : 1500) : 3000;
+  const baseMs = quickCmd
+    ? quickCmd.risk === "high"
+      ? 8000
+      : quickCmd.risk === "medium"
+        ? 4000
+        : 1500
+    : 3000;
 
   return {
     estimated_duration_ms: baseMs + Math.floor(baseMs * 0.2),
@@ -246,10 +263,7 @@ export function previewCommand(raw: MissionCommand): WriteBridgeResult {
  * sendDryRun() — Simula execução após aprovação humana.
  * Nunca chama o OMNIS real. Retorna mock response.
  */
-export function sendDryRun(
-  command: MissionCommand,
-  gate: HumanApprovalGate,
-): WriteBridgeResult {
+export function sendDryRun(command: MissionCommand, gate: HumanApprovalGate): WriteBridgeResult {
   if (gate.status !== "approved") {
     const requestId = generateRequestId("rej");
     return {

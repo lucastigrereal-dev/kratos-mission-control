@@ -16,20 +16,16 @@ import * as Sentry from "@sentry/react";
 
 // ── Config ────────────────────────────────────────────────────────────────
 
-const DSN =
-  typeof import.meta !== "undefined"
-    ? import.meta.env?.VITE_SENTRY_DSN
-    : undefined;
+const DSN = typeof import.meta !== "undefined" ? import.meta.env?.VITE_SENTRY_DSN : undefined;
 
 const ENVIRONMENT =
   typeof import.meta !== "undefined"
-    ? (import.meta.env?.VITE_SENTRY_ENVIRONMENT ?? (import.meta.env?.DEV ? "development" : "production"))
+    ? (import.meta.env?.VITE_SENTRY_ENVIRONMENT ??
+      (import.meta.env?.DEV ? "development" : "production"))
     : "unknown";
 
 const RELEASE =
-  typeof import.meta !== "undefined"
-    ? import.meta.env?.VITE_SENTRY_RELEASE
-    : undefined;
+  typeof import.meta !== "undefined" ? import.meta.env?.VITE_SENTRY_RELEASE : undefined;
 
 // ── Public API ────────────────────────────────────────────────────────────
 
@@ -68,9 +64,7 @@ export function initSentry(): void {
     },
 
     // Integrações minimalistas
-    integrations: [
-      Sentry.browserTracingIntegration(),
-    ],
+    integrations: [Sentry.browserTracingIntegration()],
   });
 }
 
@@ -78,10 +72,7 @@ export function initSentry(): void {
  * Captura um erro para o Sentry (com contexto extra).
  * No-op se Sentry não estiver ativo.
  */
-export function captureError(
-  error: Error | string,
-  context?: Record<string, unknown>,
-): void {
+export function captureError(error: Error | string, context?: Record<string, unknown>): void {
   if (!sentryEnabled()) return;
 
   if (typeof error === "string") {

@@ -14,11 +14,11 @@ import {
 } from "../lib/analytics/kratosAnalytics";
 
 // ── SSE polling backoff constants ────────────────────────────────────────────
-const SSE_POLL_NORMAL_MS   = 10_000;  // healthy: poll every 10s
-const SSE_POLL_BACKOFF_MS  = [15_000, 30_000, 60_000, 120_000] as const; // per-tier backoff
-const SSE_MAX_FAIL_ACTIVE  = 4;       // failures before entering maintenance mode
-const SSE_POLL_DEAD_MS     = 120_000; // maintenance mode: poll every 2 min
-const SSE_WATCHDOG_MS      = 35_000;  // watchdog: force refetch if silent this long when connected
+const SSE_POLL_NORMAL_MS = 10_000; // healthy: poll every 10s
+const SSE_POLL_BACKOFF_MS = [15_000, 30_000, 60_000, 120_000] as const; // per-tier backoff
+const SSE_MAX_FAIL_ACTIVE = 4; // failures before entering maintenance mode
+const SSE_POLL_DEAD_MS = 120_000; // maintenance mode: poll every 2 min
+const SSE_WATCHDOG_MS = 35_000; // watchdog: force refetch if silent this long when connected
 
 function serviceHealthToSeverity(status: string): Severity {
   if (status === "healthy" || status === "up" || status === "ok" || status === "live") return "ok";
@@ -27,7 +27,14 @@ function serviceHealthToSeverity(status: string): Severity {
   return "muted";
 }
 
-function deriveLiveState(krOk: number, krWarn: number, krCrit: number, omOk: number, omWarn: number, omCrit: number): LiveState {
+function deriveLiveState(
+  krOk: number,
+  krWarn: number,
+  krCrit: number,
+  omOk: number,
+  omWarn: number,
+  omCrit: number,
+): LiveState {
   const totalWarn = krWarn + omWarn;
   const totalCrit = krCrit + omCrit;
   if (totalCrit > 0) return "degraded";
@@ -53,7 +60,8 @@ function useSSEConnection(): { isConnected: boolean; isDeadState: boolean } {
     ? SSE_POLL_DEAD_MS
     : failCount === 0
       ? SSE_POLL_NORMAL_MS
-      : (SSE_POLL_BACKOFF_MS[Math.min(failCount - 1, SSE_POLL_BACKOFF_MS.length - 1)] ?? SSE_POLL_DEAD_MS);
+      : (SSE_POLL_BACKOFF_MS[Math.min(failCount - 1, SSE_POLL_BACKOFF_MS.length - 1)] ??
+        SSE_POLL_DEAD_MS);
 
   const query = useQuery({
     queryKey: ["omnis", "events-status"],
@@ -169,7 +177,9 @@ export function useLiveStatus(checkpointCount: number): LiveStatus {
     const systems: SystemPulse[] = [];
 
     // KRATOS services
-    let krOk = 0, krWarn = 0, krCrit = 0;
+    let krOk = 0,
+      krWarn = 0,
+      krCrit = 0;
     for (const s of services) {
       const sev = serviceHealthToSeverity(s.health);
       if (sev === "ok") krOk++;
@@ -183,7 +193,9 @@ export function useLiveStatus(checkpointCount: number): LiveStatus {
     }
 
     // OMNIS services
-    let omOk = 0, omWarn = 0, omCrit = 0;
+    let omOk = 0,
+      omWarn = 0,
+      omCrit = 0;
     if (omnis) {
       for (const svc of omnis.servicos) {
         const sev = serviceHealthToSeverity(svc.status);
@@ -206,7 +218,10 @@ export function useLiveStatus(checkpointCount: number): LiveStatus {
     });
 
     const liveState = deriveLiveState(krOk, krWarn, krCrit, omOk, omWarn, omCrit);
-    const lastUpdate = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    const lastUpdate = new Date().toLocaleTimeString("pt-BR", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
 
     return {
       liveState,

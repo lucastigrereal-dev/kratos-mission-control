@@ -27,11 +27,7 @@ const log = createLogger("useLiveStream");
 
 // ── Query keys invalidated on each live event ─────────────────────────────────
 
-const LIVE_QUERY_KEYS = [
-  ["system", "pulse"],
-  ["services"],
-  ["missions-active"],
-] as const;
+const LIVE_QUERY_KEYS = [["system", "pulse"], ["services"], ["missions-active"]] as const;
 
 // ── Hook ──────────────────────────────────────────────────────────────────────
 
@@ -50,8 +46,8 @@ export function useLiveStream(): UseLiveStreamResult {
   const qc = useQueryClient();
   const client = getLiveStreamClient();
 
-  const [sseState,     setSseState]     = useState<SSEState>(client.state);
-  const [retryCount,   setRetryCount]   = useState(client.retryCount);
+  const [sseState, setSseState] = useState<SSEState>(client.state);
+  const [retryCount, setRetryCount] = useState(client.retryCount);
   const [lastSnapshot, setLastSnapshot] = useState<unknown>(null);
 
   // Track query invalidation: avoid spamming QC if SSE floods
@@ -68,7 +64,9 @@ export function useLiveStream(): UseLiveStreamResult {
         queueMicrotask(() => {
           invalidationScheduled.current = false;
           for (const key of LIVE_QUERY_KEYS) {
-            qc.invalidateQueries({ queryKey: key }).catch(() => {});
+            qc.invalidateQueries({ queryKey: key }).catch((err) => {
+              console.warn("[useLiveStream] Failed to invalidate query", key, err);
+            });
           }
           log.debug("query cache invalidated via SSE event");
         });

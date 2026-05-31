@@ -68,7 +68,7 @@ export const fetchAkashaStatus = createServerFn({ method: "GET" }).handler(
 
       const rawStatus =
         statusRes.status === "fulfilled" && statusRes.value.ok
-          ? ((await statusRes.value.json()) as { data?: Record<string, unknown> }).data ?? null
+          ? (((await statusRes.value.json()) as { data?: Record<string, unknown> }).data ?? null)
           : null;
 
       const rawHealth =
@@ -76,18 +76,30 @@ export const fetchAkashaStatus = createServerFn({ method: "GET" }).handler(
           ? ((await healthRes.value.json()) as Record<string, unknown>)
           : null;
 
-      const status = (rawStatus?.status as string | undefined) ?? (rawHealth?.akasha_status as string | undefined) ?? "unknown";
+      const status =
+        (rawStatus?.status as string | undefined) ??
+        (rawHealth?.akasha_status as string | undefined) ??
+        "unknown";
       const vaultStatus: AkashaStatusData["vault_status"] =
         status === "healthy" ? "healthy" : status === "degraded" ? "degraded" : "offline";
 
       return {
         data: {
           vault_status: vaultStatus,
-          postgres: (rawStatus?.postgres_responding as boolean | undefined) ?? (rawHealth?.postgres as boolean | undefined) ?? false,
+          postgres:
+            (rawStatus?.postgres_responding as boolean | undefined) ??
+            (rawHealth?.postgres as boolean | undefined) ??
+            false,
           bridge_status: (rawHealth?.bridge_status as string | undefined) ?? "unknown",
-          source_badge: ((rawStatus?.source_badge ?? rawHealth?.source_badge) as AkashaStatusData["source_badge"] | undefined) ?? "offline",
+          source_badge:
+            ((rawStatus?.source_badge ?? rawHealth?.source_badge) as
+              | AkashaStatusData["source_badge"]
+              | undefined) ?? "offline",
           timestamp: (rawHealth?.timestamp as string | undefined) ?? null,
-          container_name: (rawStatus?.container as Record<string, unknown> | undefined)?.name as string | null ?? null,
+          container_name:
+            ((rawStatus?.container as Record<string, unknown> | undefined)?.name as
+              | string
+              | null) ?? null,
         },
         error: null,
       };
@@ -100,11 +112,13 @@ export const fetchAkashaStatus = createServerFn({ method: "GET" }).handler(
 // ── Search ──────────────────────────────────────────────────────────────────
 
 export const searchAkasha = createServerFn({ method: "POST" })
-  .inputValidator(z.object({
-    query: z.string().min(1).max(500),
-    limit: z.number().int().min(1).max(20).default(5),
-    collection: z.string().optional(),
-  }))
+  .inputValidator(
+    z.object({
+      query: z.string().min(1).max(500),
+      limit: z.number().int().min(1).max(20).default(5),
+      collection: z.string().optional(),
+    }),
+  )
   .handler(async ({ data }): Promise<Envelope<AkashaSearchResponseSerializable>> => {
     try {
       const res = await fetch(`${KRATOS_PYTHON_URL}/akasha/search`, {

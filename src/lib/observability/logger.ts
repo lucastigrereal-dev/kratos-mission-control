@@ -31,16 +31,16 @@ export interface LogEntry {
 // ── Dev color map ─────────────────────────────────────────────────────────────
 
 const DEV_COLORS: Record<LogLevel, string> = {
-  debug: "color: #6b7280",         // gray
-  info:  "color: #3b82f6",         // blue
-  warn:  "color: #f59e0b",         // amber
-  error: "color: #ef4444",         // red
+  debug: "color: #6b7280", // gray
+  info: "color: #3b82f6", // blue
+  warn: "color: #f59e0b", // amber
+  error: "color: #ef4444", // red
 };
 
 const DEV_PREFIXES: Record<LogLevel, string> = {
   debug: "▸",
-  info:  "ℹ",
-  warn:  "⚠",
+  info: "ℹ",
+  warn: "⚠",
   error: "✖",
 };
 
@@ -73,8 +73,7 @@ export interface Logger {
   error(msg: string, error?: Error, data?: Record<string, unknown>): void;
 }
 
-const IS_DEV =
-  typeof import.meta !== "undefined" && import.meta.env?.DEV === true;
+const IS_DEV = typeof import.meta !== "undefined" && import.meta.env?.DEV === true;
 
 const IS_SSR = typeof window === "undefined";
 
@@ -83,32 +82,27 @@ const IS_SSR = typeof window === "undefined";
  * Em prod não emite console.debug/info — apenas warn/error via Sentry.
  */
 export function createLogger(module: string): Logger {
-  function log(
-    level: LogLevel,
-    msg: string,
-    data?: Record<string, unknown>,
-    error?: Error,
-  ): void {
+  function log(level: LogLevel, msg: string, data?: Record<string, unknown>, error?: Error): void {
     const ts = new Date().toISOString().slice(11, 23); // HH:mm:ss.mmm
 
     // ── Dev: colorized console ────────────────────────────────────────────
     if (IS_DEV && !IS_SSR) {
       const prefix = DEV_PREFIXES[level];
-      const style  = DEV_COLORS[level];
-      const label  = `%c${prefix} [kratos:${module}] ${msg}`;
+      const style = DEV_COLORS[level];
+      const label = `%c${prefix} [kratos:${module}] ${msg}`;
 
       if (level === "debug") {
         if (data) console.debug(label, style, data);
-        else      console.debug(label, style);
+        else console.debug(label, style);
       } else if (level === "info") {
         if (data) console.info(label, style, data);
-        else      console.info(label, style);
+        else console.info(label, style);
       } else if (level === "warn") {
         if (data || error) console.warn(label, style, ...[data, error].filter(Boolean));
-        else               console.warn(label, style);
+        else console.warn(label, style);
       } else if (level === "error") {
         if (error || data) console.error(label, style, ...[error, data].filter(Boolean));
-        else               console.error(label, style);
+        else console.error(label, style);
       }
       return;
     }
@@ -122,8 +116,8 @@ export function createLogger(module: string): Logger {
 
   return {
     debug: (msg, data) => log("debug", msg, data),
-    info:  (msg, data) => log("info",  msg, data),
-    warn:  (msg, data, error) => log("warn",  msg, data, error),
+    info: (msg, data) => log("info", msg, data),
+    warn: (msg, data, error) => log("warn", msg, data, error),
     error: (msg, error, data) => log("error", msg, data, error),
   };
 }

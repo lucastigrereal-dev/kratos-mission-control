@@ -25,7 +25,7 @@ export interface UseAnalyticsResult {
   alerts: typeof SAMPLE_ALERTS;
   metaOAuthSlot: typeof META_OAUTH_SLOT;
   source: AnalyticsSource;
-  isLiveMeta: false;        // sempre false em W21
+  isLiveMeta: false; // sempre false em W21
   selectedPeriod: AnalyticsPeriod;
   setSelectedPeriod: (p: AnalyticsPeriod) => void;
   /** Rankings */
@@ -52,12 +52,18 @@ export function useAnalytics(): UseAnalyticsResult {
   );
 
   const rankedByEngagement = useMemo(
-    () => [...PAGE_SLUGS].map((s) => allMetrics[s]).sort((a, b) => b.engagement_rate - a.engagement_rate),
+    () =>
+      [...PAGE_SLUGS]
+        .map((s) => allMetrics[s])
+        .sort((a, b) => b.engagement_rate - a.engagement_rate),
     [allMetrics],
   );
 
   const rankedByGrowth = useMemo(
-    () => [...PAGE_SLUGS].map((s) => allMetrics[s]).sort((a, b) => b.followers_growth_pct - a.followers_growth_pct),
+    () =>
+      [...PAGE_SLUGS]
+        .map((s) => allMetrics[s])
+        .sort((a, b) => b.followers_growth_pct - a.followers_growth_pct),
     [allMetrics],
   );
 

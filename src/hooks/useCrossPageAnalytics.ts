@@ -23,17 +23,17 @@ function makeWeek(offset: number): string {
   d.setDate(d.getDate() - offset * 7);
   const year = d.getFullYear();
   const start = new Date(year, 0, 1);
-  const week = Math.ceil((((d.getTime() - start.getTime()) / 86_400_000) + start.getDay() + 1) / 7);
+  const week = Math.ceil(((d.getTime() - start.getTime()) / 86_400_000 + start.getDay() + 1) / 7);
   return `${year}-W${String(week).padStart(2, "0")}`;
 }
 
 const BASE_REACH: Record<string, number> = {
-  lucastigrereal:    280_000,
-  oinatalrn:         195_000,
+  lucastigrereal: 280_000,
+  oinatalrn: 195_000,
   agenteviajabrasil: 142_000,
   afamiliatigrereal: 110_000,
-  oquecomernatalrn:  85_000,
-  natalaivoueu:      74_000,
+  oquecomernatalrn: 85_000,
+  natalaivoueu: 74_000,
 };
 
 function makeMockCrossAnalytics(periodDays: number): CrossPageAnalytics {
@@ -46,21 +46,21 @@ function makeMockCrossAnalytics(periodDays: number): CrossPageAnalytics {
       const base = BASE_REACH[slug] ?? 50_000;
       const jitter = 0.85 + Math.random() * 0.3;
       series.push({
-        week:           weekStr,
+        week: weekStr,
         slug,
-        reach:          Math.round(base * jitter / weeks * periodDays / 7),
+        reach: Math.round((((base * jitter) / weeks) * periodDays) / 7),
         engagement_pct: +(3.5 + Math.random() * 2).toFixed(2),
-        new_followers:  Math.round(200 + Math.random() * 800),
+        new_followers: Math.round(200 + Math.random() * 800),
       });
     }
   }
 
   return {
-    period_days:   periodDays,
+    period_days: periodDays,
     top_performer: "lucastigrereal",
     weekly_series: series,
-    source:        "mock",
-    updated_at:    new Date().toISOString(),
+    source: "mock",
+    updated_at: new Date().toISOString(),
   };
 }
 
@@ -97,24 +97,22 @@ export interface UseCrossPageAnalyticsResult {
   refetch: () => void;
 }
 
-export function useCrossPageAnalytics(
-  periodDays: PeriodFilter = 30,
-): UseCrossPageAnalyticsResult {
+export function useCrossPageAnalytics(periodDays: PeriodFilter = 30): UseCrossPageAnalyticsResult {
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey:        ["marketing", "cross-analytics", periodDays],
-    queryFn:         () => fetchCrossPageAnalytics(periodDays),
-    staleTime:       120_000,
+    queryKey: ["marketing", "cross-analytics", periodDays],
+    queryFn: () => fetchCrossPageAnalytics(periodDays),
+    staleTime: 120_000,
     refetchInterval: 120_000,
-    retry:           1,
+    retry: 1,
   });
 
   return {
-    analytics:  query.data?.analytics ?? null,
+    analytics: query.data?.analytics ?? null,
     sourceType: query.data?.sourceType ?? (query.isError ? "error" : "partial"),
-    isLoading:  query.isLoading,
-    isError:    query.isError,
-    refetch:    () => void qc.invalidateQueries({ queryKey: ["marketing", "cross-analytics"] }),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: () => void qc.invalidateQueries({ queryKey: ["marketing", "cross-analytics"] }),
   };
 }

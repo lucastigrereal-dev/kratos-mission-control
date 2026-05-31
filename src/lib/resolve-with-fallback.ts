@@ -1,13 +1,10 @@
-export function timeoutPromise<T>(
-  timeoutMs: number,
-  message = `timeout:${timeoutMs}`,
-): Promise<T> {
+export function timeoutPromise<T>(timeoutMs: number, message = `timeout:${timeoutMs}`): Promise<T> {
   return new Promise<T>((_, reject) => {
     const timer = setTimeout(() => {
-      clearTimeout(timer)
-      reject(new Error(message))
-    }, timeoutMs)
-  })
+      clearTimeout(timer);
+      reject(new Error(message));
+    }, timeoutMs);
+  });
 }
 
 export async function resolveWithFallback<T>(
@@ -16,8 +13,8 @@ export async function resolveWithFallback<T>(
   timeoutMs = 2500,
 ): Promise<T> {
   try {
-    return await Promise.race([load(), timeoutPromise<T>(timeoutMs)])
+    return await Promise.race([load(), timeoutPromise<T>(timeoutMs)]);
   } catch {
-    return fallback
+    return fallback;
   }
 }

@@ -2,7 +2,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getContextSnapshot, getContextoSnapshot } from "@/lib/contexto-server-fns";
 import type { ContextSnapshot, ContextoSnapshotData } from "../../api-contract/contexto.schema";
 import type { SourceBadgeMeta, DataSource } from "../../api-contract/source-badge.schema";
-import { ContextCurrentAPISchema, type ContextCurrentAPI } from "../../api-contract/context-api.schema";
+import {
+  ContextCurrentAPISchema,
+  type ContextCurrentAPI,
+} from "../../api-contract/context-api.schema";
 import { apiGet } from "@/lib/api/client";
 
 export function useContextSnapshot() {
@@ -72,11 +75,12 @@ function mapDriftLevel(ctx: ContextCurrentAPI): "none" | "light" | "high" {
 /** Map Python /context/current payload → TypeScript ContextSnapshot shape. */
 export function contextAPIToSnapshot(raw: ContextCurrentAPI): ContextSnapshot {
   const confidence = normalizeConfidence(raw.confidence);
-  const drift      = mapDriftLevel(raw);
-  const focusStatus =
-    raw.on_focus             ? ("on_focus"  as const) :
-    raw.drift?.state === "off_focus" ? ("off_focus" as const) :
-    ("unknown" as const);
+  const drift = mapDriftLevel(raw);
+  const focusStatus = raw.on_focus
+    ? ("on_focus" as const)
+    : raw.drift?.state === "off_focus"
+      ? ("off_focus" as const)
+      : ("unknown" as const);
 
   const reasons: string[] = [];
   if (raw.reason_guess) reasons.push(raw.reason_guess);
@@ -84,22 +88,21 @@ export function contextAPIToSnapshot(raw: ContextCurrentAPI): ContextSnapshot {
   if (reasons.length === 0) reasons.push("Contexto determinado automaticamente.");
 
   return {
-    id:                   crypto.randomUUID(),
-    capturedAt:           new Date().toISOString(),
-    project:              raw.project_guess ?? raw.focus_project_today ?? "—",
-    mission:              raw.mission_guess ?? "—",
-    app:                  raw.current_app,
-    window:               raw.current_title,
+    id: crypto.randomUUID(),
+    capturedAt: new Date().toISOString(),
+    project: raw.project_guess ?? raw.focus_project_today ?? "—",
+    mission: raw.mission_guess ?? "—",
+    app: raw.current_app,
+    window: raw.current_title,
     focusStatus,
     confidence,
     drift,
-    driftMinutes:         raw.drift_minutes,
-    activeWindowApp:      raw.current_app,
-    activeWindowTitle:    raw.current_title,
-    activeWindowDomain:   raw.current_domain || undefined,
-    activeWindowDuration: raw.active_since.length >= 16
-      ? `desde ${raw.active_since.slice(11, 16)}`
-      : "—",
+    driftMinutes: raw.drift_minutes,
+    activeWindowApp: raw.current_app,
+    activeWindowTitle: raw.current_title,
+    activeWindowDomain: raw.current_domain || undefined,
+    activeWindowDuration:
+      raw.active_since.length >= 16 ? `desde ${raw.active_since.slice(11, 16)}` : "—",
     reasons,
     browserTabs: [],
   };
@@ -107,8 +110,8 @@ export function contextAPIToSnapshot(raw: ContextCurrentAPI): ContextSnapshot {
 
 async function fetchContextFromAPI(): Promise<{
   snapshot: ContextSnapshot;
-  source:   string;
-  meta:     SourceBadgeMeta;
+  source: string;
+  meta: SourceBadgeMeta;
 } | null> {
   const result = await apiGet("/context/current");
   if (!result.ok || result.raw == null) return null;
@@ -118,55 +121,57 @@ async function fetchContextFromAPI(): Promise<{
 
   const sourceStr = raw.source ?? "fallback";
   const source: DataSource =
-    sourceStr === "real"     ? "live"    :
-    sourceStr === "mock"     ? "mock"    :
-    "partial";
+    sourceStr === "real" ? "live" : sourceStr === "mock" ? "mock" : "partial";
 
   const meta: SourceBadgeMeta = {
     source,
-    origin:     "local",
-    stale:      sourceStr !== "real",
+    origin: "local",
+    stale: sourceStr !== "real",
     updated_at: new Date().toISOString(),
-    errors:     raw.collector_status === "offline" ? ["ActivityWatch offline"] : [],
+    errors: raw.collector_status === "offline" ? ["ActivityWatch offline"] : [],
   };
 
   return { snapshot: contextAPIToSnapshot(raw), source: sourceStr, meta };
 }
 
 export interface UseContextAPIResult {
-  snapshot:   ContextSnapshot | null;
-  meta:       SourceBadgeMeta | null;
+  snapshot: ContextSnapshot | null;
+  meta: SourceBadgeMeta | null;
   sourceType: DataSource;
-  isLoading:  boolean;
-  isError:    boolean;
-  error:      string | null;
-  refetch:    () => void;
+  isLoading: boolean;
+  isError: boolean;
+  error: string | null;
+  refetch: () => void;
 }
 
 export function useContextAPI(): UseContextAPIResult {
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey:             ["context", "api"],
-    queryFn:              fetchContextFromAPI,
-    staleTime:            20_000,
-    refetchInterval:      30_000,
-    retry:                1,
+    queryKey: ["context", "api"],
+    queryFn: fetchContextFromAPI,
+    staleTime: 20_000,
+    refetchInterval: 30_000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
-  const sourceType = query.data?.source === "real" ? "live" as const
-    : query.data?.source === "mock" ? "mock" as const
-    : query.isError ? "error" as const
-    : "partial" as const;
+  const sourceType =
+    query.data?.source === "real"
+      ? ("live" as const)
+      : query.data?.source === "mock"
+        ? ("mock" as const)
+        : query.isError
+          ? ("error" as const)
+          : ("partial" as const);
 
   return {
-    snapshot:   query.data?.snapshot ?? null,
-    meta:       query.data?.meta ?? null,
+    snapshot: query.data?.snapshot ?? null,
+    meta: query.data?.meta ?? null,
     sourceType,
-    isLoading:  query.isLoading,
-    isError:    query.isError,
-    error:      query.isError ? "Contexto indisponível. Verifique o backend." : null,
-    refetch:    () => void qc.invalidateQueries({ queryKey: ["context", "api"] }),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    error: query.isError ? "Contexto indisponível. Verifique o backend." : null,
+    refetch: () => void qc.invalidateQueries({ queryKey: ["context", "api"] }),
   };
 }

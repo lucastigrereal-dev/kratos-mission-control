@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchOmnisStatus, fetchOmnisHealth, fetchOmnisCrews, fetchOmnisJobs } from "@/lib/omnis-server-fns";
+import {
+  fetchOmnisStatus,
+  fetchOmnisHealth,
+  fetchOmnisCrews,
+  fetchOmnisJobs,
+} from "@/lib/omnis-server-fns";
 import { checkOmnisConfig } from "@/lib/omnis-provider";
 import type { OmnisStatus, OmnisCrew, OmnisJob } from "../../api-contract/omnis.schema";
 

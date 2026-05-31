@@ -26,7 +26,10 @@ export const getContextSnapshot = createServerFn({ method: "GET" })
       }
       return { data: parsed.data, error: null };
     } catch (e) {
-      return { data: null, error: e instanceof Error ? e.message : "Falha ao obter snapshot de contexto" };
+      return {
+        data: null,
+        error: e instanceof Error ? e.message : "Falha ao obter snapshot de contexto",
+      };
     }
   });
 
@@ -79,7 +82,11 @@ export const getContextoSnapshot = createServerFn({ method: "GET" })
         meta.stale = true;
         return {
           data: null,
-          error: createApiError("validation_error", "Dados de contexto inválidos", parsed.error.message),
+          error: createApiError(
+            "validation_error",
+            "Dados de contexto inválidos",
+            parsed.error.message,
+          ),
           meta,
         };
       }

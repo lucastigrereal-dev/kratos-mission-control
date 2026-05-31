@@ -46,7 +46,11 @@ export function fetchOmnisStatus(): OmnisProviderResult<OmnisStatus> {
   }
 }
 
-export function fetchOmnisHealth(): OmnisProviderResult<{ healthy: number; degraded: number; down: number }> {
+export function fetchOmnisHealth(): OmnisProviderResult<{
+  healthy: number;
+  degraded: number;
+  down: number;
+}> {
   try {
     return { data: getOmnisServiceHealth(), error: null };
   } catch (e) {

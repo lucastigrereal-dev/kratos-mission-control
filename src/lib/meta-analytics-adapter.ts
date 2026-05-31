@@ -8,7 +8,11 @@
  * O adapter real substituirá o mock sem quebrar os consumidores.
  */
 
-import type { FullPageMetrics, AnalyticsAlert, AnalyticsSource } from "../../api-contract/analytics.schema";
+import type {
+  FullPageMetrics,
+  AnalyticsAlert,
+  AnalyticsSource,
+} from "../../api-contract/analytics.schema";
 import type { PageSlug } from "../../api-contract/marketing.schema";
 
 // ── Adapter Interface ─────────────────────────────────────────────────────────
@@ -75,7 +79,7 @@ export class LiveMetaAnalyticsAdapter implements MetaAnalyticsAdapter {
     // Em modo local (Cloudflare/Vite), não lemos process.env diretamente.
     // c.env no servidor Hono é o caminho certo.
     // Aqui só checamos existência para o isConfigured().
-    this.appId = undefined;    // Human Slot — Lucas configura
+    this.appId = undefined; // Human Slot — Lucas configura
     this.appSecret = undefined; // Human Slot — Lucas configura
   }
 
@@ -86,8 +90,8 @@ export class LiveMetaAnalyticsAdapter implements MetaAnalyticsAdapter {
   async fetchPageMetrics(_slug: PageSlug, _periodDays: number): Promise<FullPageMetrics> {
     throw new Error(
       "LiveMetaAnalyticsAdapter não configurado. " +
-      "Configure META_APP_ID e META_APP_SECRET. " +
-      "Human Slot: ver docs/HUMAN_SLOTS.md"
+        "Configure META_APP_ID e META_APP_SECRET. " +
+        "Human Slot: ver docs/HUMAN_SLOTS.md",
     );
   }
 

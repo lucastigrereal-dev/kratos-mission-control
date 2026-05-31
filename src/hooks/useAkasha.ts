@@ -1,8 +1,16 @@
 import { useState, useCallback, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { fetchAkashaStatus, searchAkasha, fetchAkashaCollections, type AkashaStatusData } from "@/lib/akasha-server-fns";
+import {
+  fetchAkashaStatus,
+  searchAkasha,
+  fetchAkashaCollections,
+  type AkashaStatusData,
+} from "@/lib/akasha-server-fns";
 import { isSearchAkashaEnvelope } from "@/lib/akasha-guards";
-import type { AkashaSearchResponse, AkashaCollectionsResponse } from "../../api-contract/akasha.schema";
+import type {
+  AkashaSearchResponse,
+  AkashaCollectionsResponse,
+} from "../../api-contract/akasha.schema";
 
 // ── Status ────────────────────────────────────────────────────────────────────
 
@@ -23,12 +31,12 @@ export function useAkashaStatus() {
 
 // Mock fallback — shown when Akasha backend is offline (OMNIS W25 pré-requisito)
 const MOCK_COLLECTIONS = [
-  { name: "filosofia",   count: 1_200, description: "Filosofia e Sabedoria" },
-  { name: "negocios",    count:   850, description: "Negócios e Estratégia" },
-  { name: "viagens",     count:   640, description: "Viagens e Destinos" },
-  { name: "saude",       count:   420, description: "Saúde e Bem-estar" },
-  { name: "tecnologia",  count:   380, description: "Tecnologia e IA" },
-  { name: "projetos",    count:   290, description: "Projetos e Missões" },
+  { name: "filosofia", count: 1_200, description: "Filosofia e Sabedoria" },
+  { name: "negocios", count: 850, description: "Negócios e Estratégia" },
+  { name: "viagens", count: 640, description: "Viagens e Destinos" },
+  { name: "saude", count: 420, description: "Saúde e Bem-estar" },
+  { name: "tecnologia", count: 380, description: "Tecnologia e IA" },
+  { name: "projetos", count: 290, description: "Projetos e Missões" },
 ];
 
 export function useAkashaCollections() {

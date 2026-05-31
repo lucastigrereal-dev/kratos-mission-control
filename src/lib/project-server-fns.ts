@@ -39,24 +39,18 @@ export const getProject = createServerFn({ method: "GET" })
 
 export const createProject = createServerFn({ method: "POST" })
   .inputValidator(CreateProjectSchema)
-  .handler(
-    async ({ data }: { data: CreateProject }): Promise<Envelope<Project>> => {
-      try {
-        return { data: storeCreate(data), error: null };
-      } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao criar projeto" };
-      }
-    },
-  );
+  .handler(async ({ data }: { data: CreateProject }): Promise<Envelope<Project>> => {
+    try {
+      return { data: storeCreate(data), error: null };
+    } catch (e) {
+      return { data: null, error: e instanceof Error ? e.message : "Falha ao criar projeto" };
+    }
+  });
 
 export const updateProject = createServerFn({ method: "POST" })
   .inputValidator(UpdateProjectSchema.extend({ id: z.string().uuid() }))
   .handler(
-    async ({
-      data,
-    }: {
-      data: UpdateProject & { id: string };
-    }): Promise<Envelope<Project>> => {
+    async ({ data }: { data: UpdateProject & { id: string } }): Promise<Envelope<Project>> => {
       try {
         const { id, ...input } = data;
         return { data: storeUpdate(id, input) ?? null, error: null };

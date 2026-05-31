@@ -25,9 +25,7 @@ function findBlockedCheckpoint(checkpoints: Checkpoint[]): Checkpoint | undefine
 }
 
 function hasActiveCheckpoint(checkpoints: Checkpoint[]): boolean {
-  return checkpoints.some(
-    (c) => c.status === "in_progress" || c.status === "pending"
-  );
+  return checkpoints.some((c) => c.status === "in_progress" || c.status === "pending");
 }
 
 export function useCheckpointSuggestion(): CheckpointSuggestion | null {

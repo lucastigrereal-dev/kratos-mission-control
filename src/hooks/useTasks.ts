@@ -24,9 +24,9 @@ import type { DataSource } from "../../api-contract/source-badge.schema";
 
 /** Map backend source string to frontend DataSource (source-badge) */
 function toDataSource(src: TaskDataSource): DataSource {
-  if (src === "live")    return "live";
-  if (src === "mock")    return "mock";
-  if (src === "cached")  return "cache";
+  if (src === "live") return "live";
+  if (src === "mock") return "mock";
+  if (src === "cached") return "cache";
   return "partial";
 }
 
@@ -61,22 +61,22 @@ export function useTasksToday(): UseTasksTodayResult {
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey:          ["tasks", "today"],
-    queryFn:           fetchTasksToday,
-    staleTime:         30_000,
-    refetchInterval:   60_000, // tarefas de hoje refrescam a cada minuto
-    retry:             1,
+    queryKey: ["tasks", "today"],
+    queryFn: fetchTasksToday,
+    staleTime: 30_000,
+    refetchInterval: 60_000, // tarefas de hoje refrescam a cada minuto
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
   const sourceType = toDataSource(query.data?.source ?? "mock");
 
   return {
-    tasks:      query.data ?? null,
+    tasks: query.data ?? null,
     sourceType,
-    isLoading:  query.isLoading,
-    isError:    query.isError,
-    refetch:    () => void qc.invalidateQueries({ queryKey: ["tasks", "today"] }),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: () => void qc.invalidateQueries({ queryKey: ["tasks", "today"] }),
   };
 }
 
@@ -94,21 +94,21 @@ export function useTasks(): UseTasksResult {
   const qc = useQueryClient();
 
   const query = useQuery({
-    queryKey:          ["tasks", "all"],
-    queryFn:           fetchAllTasks,
-    staleTime:         30_000,
-    refetchInterval:   60_000,
-    retry:             1,
+    queryKey: ["tasks", "all"],
+    queryFn: fetchAllTasks,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
+    retry: 1,
     refetchOnWindowFocus: false,
   });
 
   const sourceType = toDataSource(query.data?.source ?? "mock");
 
   return {
-    tasks:      query.data ?? null,
+    tasks: query.data ?? null,
     sourceType,
-    isLoading:  query.isLoading,
-    isError:    query.isError,
-    refetch:    () => void qc.invalidateQueries({ queryKey: ["tasks", "all"] }),
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: () => void qc.invalidateQueries({ queryKey: ["tasks", "all"] }),
   };
 }

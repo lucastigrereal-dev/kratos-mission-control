@@ -37,13 +37,9 @@ export interface KratosEvent {
 // ── Config ────────────────────────────────────────────────────────────────
 
 const ENDPOINT: string | undefined =
-  typeof import.meta !== "undefined"
-    ? import.meta.env?.VITE_ANALYTICS_ENDPOINT
-    : undefined;
+  typeof import.meta !== "undefined" ? import.meta.env?.VITE_ANALYTICS_ENDPOINT : undefined;
 
-const IS_DEV =
-  typeof import.meta !== "undefined" &&
-  import.meta.env?.DEV === true;
+const IS_DEV = typeof import.meta !== "undefined" && import.meta.env?.DEV === true;
 
 /** Max events held in buffer before flush */
 const BUFFER_MAX = 50;
@@ -52,7 +48,7 @@ const FLUSH_INTERVAL_MS = 10_000;
 
 // ── Internal buffer ───────────────────────────────────────────────────────
 
-let _buffer: KratosEvent[] = [];
+const _buffer: KratosEvent[] = [];
 let _flushTimer: ReturnType<typeof setTimeout> | null = null;
 let _sessionStart = Date.now();
 
@@ -62,10 +58,7 @@ let _sessionStart = Date.now();
  * Track a single event.
  * Fire-and-forget — never throws.
  */
-export function track(
-  name: KratosEventName,
-  props?: KratosEvent["props"],
-): void {
+export function track(name: KratosEventName, props?: KratosEvent["props"]): void {
   const event: KratosEvent = { name, ts: Date.now(), props };
 
   if (IS_DEV) {
@@ -93,11 +86,7 @@ export function trackRouteView(pathname: string): void {
 }
 
 /** Track an Aurora ⌘K command execution */
-export function trackAuroraCommand(
-  commandId: string,
-  success: boolean,
-  latencyMs?: number,
-): void {
+export function trackAuroraCommand(commandId: string, success: boolean, latencyMs?: number): void {
   track("aurora_command", {
     command_id: commandId,
     success,
@@ -129,13 +118,22 @@ export function trackSSEDisconnect(
   });
 
   // Sentry — report as warning (>= 3 attempts → error)
-  import("@/lib/sentry").then(({ captureMessage, addBreadcrumb }) => {
-    if (attemptCount >= 3) {
-      captureMessage("sse_disconnect", "error", { reason, attemptCount, lastEventId });
-    } else {
-      addBreadcrumb(`SSE disconnected: ${reason}`, "sse", { reason, attemptCount, lastEventId }, "warning");
-    }
-  }).catch(() => { /* no-op */ });
+  import("@/lib/sentry")
+    .then(({ captureMessage, addBreadcrumb }) => {
+      if (attemptCount >= 3) {
+        captureMessage("sse_disconnect", "error", { reason, attemptCount, lastEventId });
+      } else {
+        addBreadcrumb(
+          `SSE disconnected: ${reason}`,
+          "sse",
+          { reason, attemptCount, lastEventId },
+          "warning",
+        );
+      }
+    })
+    .catch(() => {
+      /* no-op */
+    });
 }
 
 /**
@@ -146,9 +144,13 @@ export function trackSSEDisconnect(
 export function trackSSEReconnect(attemptNumber: number): void {
   track("sse_reconnect", { attempt: attemptNumber });
 
-  import("@/lib/sentry").then(({ addBreadcrumb }) => {
-    addBreadcrumb("SSE reconnected", "sse", { attemptNumber }, "info");
-  }).catch(() => { /* no-op */ });
+  import("@/lib/sentry")
+    .then(({ addBreadcrumb }) => {
+      addBreadcrumb("SSE reconnected", "sse", { attemptNumber }, "info");
+    })
+    .catch(() => {
+      /* no-op */
+    });
 }
 
 /**
@@ -157,9 +159,13 @@ export function trackSSEReconnect(attemptNumber: number): void {
 export function trackSSEConnect(): void {
   track("sse_connect", { source: "initial" });
 
-  import("@/lib/sentry").then(({ addBreadcrumb }) => {
-    addBreadcrumb("SSE connected (initial)", "sse", { source: "initial" }, "info");
-  }).catch(() => { /* no-op */ });
+  import("@/lib/sentry")
+    .then(({ addBreadcrumb }) => {
+      addBreadcrumb("SSE connected (initial)", "sse", { source: "initial" }, "info");
+    })
+    .catch(() => {
+      /* no-op */
+    });
 }
 
 /** Track error boundary catch */

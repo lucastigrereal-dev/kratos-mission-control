@@ -8,7 +8,13 @@
  * Human Slot: OAuth Meta / Google — desbloqueio futuro.
  */
 
-import type { LocalSession, OperatorProfile, Workspace, OperatorPermission, OperatorRole } from "../../api-contract/operator.schema";
+import type {
+  LocalSession,
+  OperatorProfile,
+  Workspace,
+  OperatorPermission,
+  OperatorRole,
+} from "../../api-contract/operator.schema";
 import {
   DEFAULT_SESSION,
   DEFAULT_OPERATOR,

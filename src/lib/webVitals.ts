@@ -22,11 +22,11 @@ import { addBreadcrumb, sentryEnabled } from "@/lib/sentry";
 
 // FID removed in web-vitals v4+ (superseded by INP)
 const THRESHOLDS: Record<string, [number, number]> = {
-  LCP:  [2500, 4000],
-  CLS:  [0.1,  0.25],
-  FCP:  [1800, 3000],
-  TTFB: [800,  1800],
-  INP:  [200,  500],
+  LCP: [2500, 4000],
+  CLS: [0.1, 0.25],
+  FCP: [1800, 3000],
+  TTFB: [800, 1800],
+  INP: [200, 500],
 };
 
 type VitalRating = "good" | "needs-improvement" | "poor";
@@ -71,9 +71,7 @@ function reportMetric(metric: Metric): void {
   // Dev: surface in console for local Lighthouse tuning
   if (import.meta.env?.DEV) {
     const emoji = rating === "good" ? "✅" : rating === "needs-improvement" ? "🟡" : "🔴";
-    console.debug(
-      `[webvitals] ${emoji} ${metric.name} ${valueRounded} (${rating})`,
-    );
+    console.debug(`[webvitals] ${emoji} ${metric.name} ${valueRounded} (${rating})`);
   }
 }
 

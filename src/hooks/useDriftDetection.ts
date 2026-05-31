@@ -30,9 +30,9 @@ const ContextLostResponseSchema = z.object({
 // --- Mensagens de nudge por threshold (sem culpa, sem sermão) ---
 const NUDGE_MESSAGES: Record<DriftState, string> = {
   "on-mission": "",
-  "drifting": "Você saiu da missão há pouco. Quer retomar?",
-  "lost": "Perdeu o fio? Seu último checkpoint está aqui.",
-  "zombie": "Missão sem atividade há muito tempo. Retomar ou arquivar?",
+  drifting: "Você saiu da missão há pouco. Quer retomar?",
+  lost: "Perdeu o fio? Seu último checkpoint está aqui.",
+  zombie: "Missão sem atividade há muito tempo. Retomar ou arquivar?",
 };
 
 // --- Hook ---

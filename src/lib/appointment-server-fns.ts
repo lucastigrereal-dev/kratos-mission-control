@@ -39,15 +39,13 @@ export const getAppointment = createServerFn({ method: "GET" })
 
 export const createAppointment = createServerFn({ method: "POST" })
   .inputValidator(CreateAppointmentSchema)
-  .handler(
-    async ({ data }: { data: CreateAppointment }): Promise<Envelope<Appointment>> => {
-      try {
-        return { data: storeCreate(data), error: null };
-      } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao criar compromisso" };
-      }
-    },
-  );
+  .handler(async ({ data }: { data: CreateAppointment }): Promise<Envelope<Appointment>> => {
+    try {
+      return { data: storeCreate(data), error: null };
+    } catch (e) {
+      return { data: null, error: e instanceof Error ? e.message : "Falha ao criar compromisso" };
+    }
+  });
 
 export const updateAppointment = createServerFn({ method: "POST" })
   .inputValidator(UpdateAppointmentSchema.extend({ id: z.string().uuid() }))
@@ -61,7 +59,10 @@ export const updateAppointment = createServerFn({ method: "POST" })
         const { id, ...input } = data;
         return { data: storeUpdate(id, input) ?? null, error: null };
       } catch (e) {
-        return { data: null, error: e instanceof Error ? e.message : "Falha ao atualizar compromisso" };
+        return {
+          data: null,
+          error: e instanceof Error ? e.message : "Falha ao atualizar compromisso",
+        };
       }
     },
   );

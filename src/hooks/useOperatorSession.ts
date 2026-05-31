@@ -46,7 +46,7 @@ export function useOperatorSession() {
     workspace: session.workspace,
     role: session.operator.role,
     permissions: session.permissions,
-    authMode: session.authMode,       // sempre "mock" em W20
+    authMode: session.authMode, // sempre "mock" em W20
     loginMethod: session.loginMethod, // sempre "mock" em W20
     isAuthenticated: session.isAuthenticated,
     /** Verifica uma permissão */
@@ -78,8 +78,6 @@ export function useRBACGuard(permission: OperatorPermission) {
   return {
     allowed,
     role,
-    reason: allowed
-      ? null
-      : `Role "${role}" não tem permissão para "${permission}"`,
+    reason: allowed ? null : `Role "${role}" não tem permissão para "${permission}"`,
   };
 }
