@@ -15,26 +15,26 @@ import { z } from "zod";
 // ── Schema do envelope de projects (W2 convention) ────────────────────────────
 
 const ProjectAPIItemSchema = z.object({
-  id:            z.string(),
-  name:          z.string(),
-  description:   z.string().default(""),
-  type:          z.string().default("product"),
-  status:        z.string().default("active"),
-  phase:         z.string().default(""),
-  priority:      z.string().default("medium"),
-  repo_path:     z.string().default(""),
-  next_action:   z.string().default(""),
-  deadline:      z.string().default(""),
+  id: z.string(),
+  name: z.string(),
+  description: z.string().default(""),
+  type: z.string().default("product"),
+  status: z.string().default("active"),
+  phase: z.string().default(""),
+  priority: z.string().default("medium"),
+  repo_path: z.string().default(""),
+  next_action: z.string().default(""),
+  deadline: z.string().default(""),
   last_activity: z.string().default(""),
-  risk_level:    z.string().default("low"),
+  risk_level: z.string().default("low"),
   outputs_count: z.number().default(0),
-  created_at:    z.string(),
-  updated_at:    z.string(),
+  created_at: z.string(),
+  updated_at: z.string(),
 });
 
 const ProjectEnvelopeSchema = z.object({
-  data:      z.array(ProjectAPIItemSchema),
-  source:    z.enum(["live", "mock", "cached", "fallback"]),
+  data: z.array(ProjectAPIItemSchema),
+  source: z.enum(["live", "mock", "cached", "fallback"]),
   source_ts: z.string(),
 });
 
@@ -42,31 +42,35 @@ type ProjectEnvelope = z.infer<typeof ProjectEnvelopeSchema>;
 
 // ── Helpers de fixture ────────────────────────────────────────────────────────
 
-function makeLiveEnvelope(projects: Array<Partial<z.infer<typeof ProjectAPIItemSchema>>> = []): ProjectEnvelope {
+function makeLiveEnvelope(
+  projects: Array<Partial<z.infer<typeof ProjectAPIItemSchema>>> = [],
+): ProjectEnvelope {
   return {
     data: projects.map((p) => ({
-      id:            p.id ?? "project-1",
-      name:          p.name ?? "Projeto de teste",
-      description:   p.description ?? "",
-      type:          p.type ?? "product",
-      status:        p.status ?? "active",
-      phase:         p.phase ?? "",
-      priority:      p.priority ?? "medium",
-      repo_path:     p.repo_path ?? "",
-      next_action:   p.next_action ?? "",
-      deadline:      p.deadline ?? "",
+      id: p.id ?? "project-1",
+      name: p.name ?? "Projeto de teste",
+      description: p.description ?? "",
+      type: p.type ?? "product",
+      status: p.status ?? "active",
+      phase: p.phase ?? "",
+      priority: p.priority ?? "medium",
+      repo_path: p.repo_path ?? "",
+      next_action: p.next_action ?? "",
+      deadline: p.deadline ?? "",
       last_activity: p.last_activity ?? new Date().toISOString(),
-      risk_level:    p.risk_level ?? "low",
+      risk_level: p.risk_level ?? "low",
       outputs_count: p.outputs_count ?? 0,
-      created_at:    p.created_at ?? new Date().toISOString(),
-      updated_at:    p.updated_at ?? new Date().toISOString(),
+      created_at: p.created_at ?? new Date().toISOString(),
+      updated_at: p.updated_at ?? new Date().toISOString(),
     })),
-    source:    "live",
+    source: "live",
     source_ts: new Date().toISOString(),
   };
 }
 
-function makeMockEnvelope(projects: Array<Partial<z.infer<typeof ProjectAPIItemSchema>>> = []): ProjectEnvelope {
+function makeMockEnvelope(
+  projects: Array<Partial<z.infer<typeof ProjectAPIItemSchema>>> = [],
+): ProjectEnvelope {
   return { ...makeLiveEnvelope(projects), source: "mock" };
 }
 
@@ -114,10 +118,21 @@ describe("W2 projects — path SQLite real (source: live)", () => {
 
   it("status padrão é 'active' quando não fornecido", () => {
     const item = ProjectAPIItemSchema.parse({
-      id: "p1", name: "P", description: "", type: "product", status: "active",
-      phase: "", priority: "medium", repo_path: "", next_action: "", deadline: "",
-      last_activity: "", risk_level: "low", outputs_count: 0,
-      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      id: "p1",
+      name: "P",
+      description: "",
+      type: "product",
+      status: "active",
+      phase: "",
+      priority: "medium",
+      repo_path: "",
+      next_action: "",
+      deadline: "",
+      last_activity: "",
+      risk_level: "low",
+      outputs_count: 0,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     });
     expect(item.status).toBe("active");
   });
@@ -127,9 +142,7 @@ describe("W2 projects — path SQLite real (source: live)", () => {
 
 describe("W2 projects — path fallback mock (source: mock)", () => {
   it("envelope mock passa o schema", () => {
-    const envelope = makeMockEnvelope([
-      { id: "mock-001", name: "Mock project", status: "active" },
-    ]);
+    const envelope = makeMockEnvelope([{ id: "mock-001", name: "Mock project", status: "active" }]);
     expect(ProjectEnvelopeSchema.safeParse(envelope).success).toBe(true);
   });
 
@@ -172,7 +185,8 @@ describe("W2 projects — integridade do envelope", () => {
 
   it("envelope live com 8 projetos é válido", () => {
     const projects = Array.from({ length: 8 }, (_, i) => ({
-      id: `proj-${i}`, name: `Projeto ${i}`,
+      id: `proj-${i}`,
+      name: `Projeto ${i}`,
       status: i % 2 === 0 ? "active" : "paused",
     }));
     const envelope = makeLiveEnvelope(projects);
@@ -190,7 +204,9 @@ describe("W2 projects — mapeamento para ProjectsIslandData", () => {
       (p) => p.status === "active" || p.status === "running",
     );
     const active = activeItems.slice(0, 5).map((p) => ({
-      id: p.id, name: p.name, riskLevel: p.risk_level,
+      id: p.id,
+      name: p.name,
+      riskLevel: p.risk_level,
     }));
     return {
       active,
@@ -236,7 +252,8 @@ describe("W2 projects — mapeamento para ProjectsIslandData", () => {
 
   it("ativos são limitados a 5 (TDAH — não sobrecarregar)", () => {
     const projects = Array.from({ length: 10 }, (_, i) => ({
-      id: `p${i}`, status: "active",
+      id: `p${i}`,
+      status: "active",
     }));
     const island = envelopeToIslandData(makeLiveEnvelope(projects));
     expect(island.active.length).toBeLessThanOrEqual(5);

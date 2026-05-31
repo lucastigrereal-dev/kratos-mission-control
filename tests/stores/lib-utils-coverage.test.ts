@@ -27,7 +27,8 @@ describe("src/lib/utils — cn()", () => {
   });
 
   it("handles conditional classes with falsy values", () => {
-    expect(cn("base", false && "skipped", null, undefined, "included")).toBe(
+    const includeSkipped = false;
+    expect(cn("base", includeSkipped ? "skipped" : null, null, undefined, "included")).toBe(
       "base included",
     );
   });
@@ -59,18 +60,13 @@ describe("src/lib/utils — timeAgo()", () => {
   });
 
   it("returns days for >= 24 h ago", () => {
-    const threeDaysAgo = new Date(
-      Date.now() - 3 * 24 * 60 * 60_000,
-    ).toISOString();
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60_000).toISOString();
     expect(timeAgo(threeDaysAgo)).toBe("ha 3d");
   });
 });
 
 // ── src/lib/resolve-with-fallback.ts ─────────────────────────────────────────
-import {
-  resolveWithFallback,
-  timeoutPromise,
-} from "../../src/lib/resolve-with-fallback";
+import { resolveWithFallback, timeoutPromise } from "../../src/lib/resolve-with-fallback";
 
 describe("src/lib/resolve-with-fallback — timeoutPromise()", () => {
   it("rejects with default message after timeout", async () => {
@@ -81,19 +77,13 @@ describe("src/lib/resolve-with-fallback — timeoutPromise()", () => {
   });
 
   it("rejects with custom message", async () => {
-    await expect(timeoutPromise(50, "custom-error")).rejects.toThrow(
-      "custom-error",
-    );
+    await expect(timeoutPromise(50, "custom-error")).rejects.toThrow("custom-error");
   });
 });
 
 describe("src/lib/resolve-with-fallback — resolveWithFallback()", () => {
   it("returns resolved value when loader succeeds fast", async () => {
-    const result = await resolveWithFallback(
-      () => Promise.resolve("ok"),
-      "fallback",
-      1000,
-    );
+    const result = await resolveWithFallback(() => Promise.resolve("ok"), "fallback", 1000);
     expect(result).toBe("ok");
   });
 
@@ -107,8 +97,7 @@ describe("src/lib/resolve-with-fallback — resolveWithFallback()", () => {
   });
 
   it("returns fallback when loader exceeds timeout", async () => {
-    const slow = () =>
-      new Promise<string>((resolve) => setTimeout(() => resolve("late"), 5000));
+    const slow = () => new Promise<string>((resolve) => setTimeout(() => resolve("late"), 5000));
     const result = await resolveWithFallback(slow, "timeout-fallback", 80);
     expect(result).toBe("timeout-fallback");
   });
@@ -159,11 +148,7 @@ describe("src/lib/data-sources — DATA_SOURCES_MAP", () => {
 });
 
 // ── src/lib/kratos-routes.ts ──────────────────────────────────────────────────
-import {
-  KRATOS_ROUTES,
-  VISIBLE_ROUTES,
-  getRouteBreadcrumb,
-} from "../../src/lib/kratos-routes";
+import { KRATOS_ROUTES, VISIBLE_ROUTES, getRouteBreadcrumb } from "../../src/lib/kratos-routes";
 
 describe("src/lib/kratos-routes — KRATOS_ROUTES", () => {
   it("has 8 route entries", () => {
@@ -223,10 +208,7 @@ describe("src/lib/kratos-routes — getRouteBreadcrumb()", () => {
   });
 
   it("returns ['Memória', 'Checkpoints'] for /checkpoints", () => {
-    expect(getRouteBreadcrumb("/checkpoints")).toEqual([
-      "Memória",
-      "Checkpoints",
-    ]);
+    expect(getRouteBreadcrumb("/checkpoints")).toEqual(["Memória", "Checkpoints"]);
   });
 
   it("returns ['Sistema', 'Sistema'] for /sistema", () => {

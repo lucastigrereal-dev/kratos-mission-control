@@ -26,7 +26,7 @@ import {
 
 function formatNumber(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000)     return `${(n / 1_000).toFixed(0)}K`;
+  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
   return String(n);
 }
 
@@ -75,9 +75,9 @@ function buildBarData(series: WeeklyMetricPoint[]): { slug: string; reach: numbe
   for (const pt of series) {
     totals[pt.slug] = (totals[pt.slug] ?? 0) + pt.reach;
   }
-  return PAGE_SLUGS
-    .map((slug) => ({ slug, reach: totals[slug] ?? 0 }))
-    .sort((a, b) => b.reach - a.reach);
+  return PAGE_SLUGS.map((slug) => ({ slug, reach: totals[slug] ?? 0 })).sort(
+    (a, b) => b.reach - a.reach,
+  );
 }
 
 // Mirrors hotSlug detection from AgenciaScreen
@@ -85,7 +85,10 @@ function detectHotSlug(metricsMap: Record<string, number>): string | null {
   let best: string | null = null;
   let bestReach = -1;
   for (const [slug, reach] of Object.entries(metricsMap)) {
-    if (reach > bestReach) { bestReach = reach; best = slug; }
+    if (reach > bestReach) {
+      bestReach = reach;
+      best = slug;
+    }
   }
   return best;
 }
@@ -225,22 +228,64 @@ describe("fmtFollowers (PageSwitcher)", () => {
 
 describe("topSlugs", () => {
   const makeSeries = (): WeeklyMetricPoint[] => [
-    { week: "2026-W01", slug: "lucastigrereal",    reach: 100_000, engagement_pct: 3.8, new_followers: 500 },
-    { week: "2026-W01", slug: "oinatalrn",         reach: 80_000,  engagement_pct: 4.1, new_followers: 400 },
-    { week: "2026-W01", slug: "agenteviajabrasil", reach: 60_000,  engagement_pct: 3.5, new_followers: 300 },
-    { week: "2026-W01", slug: "afamiliatigrereal", reach: 40_000,  engagement_pct: 5.2, new_followers: 200 },
-    { week: "2026-W01", slug: "oquecomernatalrn",  reach: 30_000,  engagement_pct: 4.8, new_followers: 150 },
-    { week: "2026-W01", slug: "natalaivoueu",      reach: 20_000,  engagement_pct: 4.4, new_followers: 100 },
-    { week: "2026-W02", slug: "lucastigrereal",    reach: 120_000, engagement_pct: 4.0, new_followers: 600 },
-    { week: "2026-W02", slug: "oinatalrn",         reach: 90_000,  engagement_pct: 4.2, new_followers: 450 },
-    { week: "2026-W02", slug: "agenteviajabrasil", reach: 70_000,  engagement_pct: 3.7, new_followers: 350 },
+    {
+      week: "2026-W01",
+      slug: "lucastigrereal",
+      reach: 100_000,
+      engagement_pct: 3.8,
+      new_followers: 500,
+    },
+    { week: "2026-W01", slug: "oinatalrn", reach: 80_000, engagement_pct: 4.1, new_followers: 400 },
+    {
+      week: "2026-W01",
+      slug: "agenteviajabrasil",
+      reach: 60_000,
+      engagement_pct: 3.5,
+      new_followers: 300,
+    },
+    {
+      week: "2026-W01",
+      slug: "afamiliatigrereal",
+      reach: 40_000,
+      engagement_pct: 5.2,
+      new_followers: 200,
+    },
+    {
+      week: "2026-W01",
+      slug: "oquecomernatalrn",
+      reach: 30_000,
+      engagement_pct: 4.8,
+      new_followers: 150,
+    },
+    {
+      week: "2026-W01",
+      slug: "natalaivoueu",
+      reach: 20_000,
+      engagement_pct: 4.4,
+      new_followers: 100,
+    },
+    {
+      week: "2026-W02",
+      slug: "lucastigrereal",
+      reach: 120_000,
+      engagement_pct: 4.0,
+      new_followers: 600,
+    },
+    { week: "2026-W02", slug: "oinatalrn", reach: 90_000, engagement_pct: 4.2, new_followers: 450 },
+    {
+      week: "2026-W02",
+      slug: "agenteviajabrasil",
+      reach: 70_000,
+      engagement_pct: 3.7,
+      new_followers: 350,
+    },
   ];
 
   it("returns top 3 slugs by total reach", () => {
     const result = topSlugs(makeSeries(), 3);
     expect(result).toHaveLength(3);
-    expect(result[0]).toBe("lucastigrereal");  // 220K total
-    expect(result[1]).toBe("oinatalrn");        // 170K total
+    expect(result[0]).toBe("lucastigrereal"); // 220K total
+    expect(result[1]).toBe("oinatalrn"); // 170K total
     expect(result[2]).toBe("agenteviajabrasil"); // 130K total
   });
 
@@ -266,10 +311,22 @@ describe("topSlugs", () => {
 
 describe("buildTrendData", () => {
   const series: WeeklyMetricPoint[] = [
-    { week: "2026-W01", slug: "lucastigrereal", reach: 100_000, engagement_pct: 3.8, new_followers: 500 },
-    { week: "2026-W01", slug: "oinatalrn",      reach: 80_000,  engagement_pct: 4.1, new_followers: 400 },
-    { week: "2026-W02", slug: "lucastigrereal", reach: 120_000, engagement_pct: 4.0, new_followers: 600 },
-    { week: "2026-W02", slug: "oinatalrn",      reach: 90_000,  engagement_pct: 4.2, new_followers: 450 },
+    {
+      week: "2026-W01",
+      slug: "lucastigrereal",
+      reach: 100_000,
+      engagement_pct: 3.8,
+      new_followers: 500,
+    },
+    { week: "2026-W01", slug: "oinatalrn", reach: 80_000, engagement_pct: 4.1, new_followers: 400 },
+    {
+      week: "2026-W02",
+      slug: "lucastigrereal",
+      reach: 120_000,
+      engagement_pct: 4.0,
+      new_followers: 600,
+    },
+    { week: "2026-W02", slug: "oinatalrn", reach: 90_000, engagement_pct: 4.2, new_followers: 450 },
   ];
 
   it("produces one row per week", () => {
@@ -306,9 +363,21 @@ describe("buildTrendData", () => {
 
 describe("buildBarData", () => {
   const series: WeeklyMetricPoint[] = [
-    { week: "2026-W01", slug: "lucastigrereal", reach: 100_000, engagement_pct: 3.8, new_followers: 500 },
-    { week: "2026-W02", slug: "lucastigrereal", reach: 120_000, engagement_pct: 4.0, new_followers: 600 },
-    { week: "2026-W01", slug: "oinatalrn",      reach: 80_000,  engagement_pct: 4.1, new_followers: 400 },
+    {
+      week: "2026-W01",
+      slug: "lucastigrereal",
+      reach: 100_000,
+      engagement_pct: 3.8,
+      new_followers: 500,
+    },
+    {
+      week: "2026-W02",
+      slug: "lucastigrereal",
+      reach: 120_000,
+      engagement_pct: 4.0,
+      new_followers: 600,
+    },
+    { week: "2026-W01", slug: "oinatalrn", reach: 80_000, engagement_pct: 4.1, new_followers: 400 },
   ];
 
   it("returns one bar per PAGE_SLUG", () => {
@@ -341,20 +410,20 @@ describe("buildBarData", () => {
 describe("detectHotSlug", () => {
   it("returns slug with highest reach", () => {
     const map = {
-      lucastigrereal:    285_000,
-      oinatalrn:         198_000,
+      lucastigrereal: 285_000,
+      oinatalrn: 198_000,
       agenteviajabrasil: 145_000,
       afamiliatigrereal: 112_000,
-      oquecomernatalrn:  88_000,
-      natalaivoueu:      76_000,
+      oquecomernatalrn: 88_000,
+      natalaivoueu: 76_000,
     };
     expect(detectHotSlug(map)).toBe("lucastigrereal");
   });
 
   it("returns correct slug when another page leads", () => {
     const map = {
-      lucastigrereal:    100,
-      oinatalrn:         999_999,
+      lucastigrereal: 100,
+      oinatalrn: 999_999,
     };
     expect(detectHotSlug(map)).toBe("oinatalrn");
   });

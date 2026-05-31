@@ -57,7 +57,9 @@ describe("Services Health Observability", () => {
 
     it("counts sum equals total", async () => {
       const summary = await getServicesHealthSummary();
-      expect(summary.live + summary.degraded + summary.offline + summary.unknown).toBe(summary.total);
+      expect(summary.live + summary.degraded + summary.offline + summary.unknown).toBe(
+        summary.total,
+      );
     });
 
     it("total matches getServices().length", async () => {

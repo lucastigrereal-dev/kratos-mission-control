@@ -1,5 +1,8 @@
 import { describe, it, expect } from "bun:test";
-import { SourceBadgeMetaSchema, type SourceBadgeMeta } from "../../api-contract/source-badge.schema";
+import {
+  SourceBadgeMetaSchema,
+  type SourceBadgeMeta,
+} from "../../api-contract/source-badge.schema";
 
 describe("Source Metadata Standardization", () => {
   describe("SourceBadgeMetaSchema — full shape", () => {

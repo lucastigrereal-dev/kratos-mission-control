@@ -120,7 +120,7 @@ describe("SAMPLE_TOTALS", () => {
 
   it("avg_engagement_rate está entre 0.03 e 0.10", () => {
     expect(SAMPLE_TOTALS.avg_engagement_rate).toBeGreaterThan(0.03);
-    expect(SAMPLE_TOTALS.avg_engagement_rate).toBeLessThan(0.10);
+    expect(SAMPLE_TOTALS.avg_engagement_rate).toBeLessThan(0.1);
   });
 
   it("source é sample_data", () => {
@@ -147,9 +147,10 @@ describe("SAMPLE_ALERTS", () => {
 
   it("inclui alerta sobre OAuth Meta não configurado", () => {
     const hasOAuth = SAMPLE_ALERTS.some(
-      (a) => a.description.toLowerCase().includes("oauth") ||
-              a.description.toLowerCase().includes("meta_app_id") ||
-              a.description.toLowerCase().includes("meta"),
+      (a) =>
+        a.description.toLowerCase().includes("oauth") ||
+        a.description.toLowerCase().includes("meta_app_id") ||
+        a.description.toLowerCase().includes("meta"),
     );
     expect(hasOAuth).toBe(true);
   });
@@ -246,7 +247,9 @@ describe("createMetaAnalyticsAdapter", () => {
 // ── Dados de ranking ──────────────────────────────────────────────────────────
 
 describe("Ranking Logic (derivado dos dados)", () => {
-  const sorted = [...PAGE_SLUGS].map((s) => SAMPLE_PAGE_METRICS[s]).sort((a, b) => b.reach - a.reach);
+  const sorted = [...PAGE_SLUGS]
+    .map((s) => SAMPLE_PAGE_METRICS[s])
+    .sort((a, b) => b.reach - a.reach);
 
   it("lucastigrereal tem maior alcance", () => {
     expect(sorted[0].slug).toBe("lucastigrereal");

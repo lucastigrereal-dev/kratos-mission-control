@@ -1,5 +1,9 @@
 import { describe, it, expect } from "bun:test";
-import { checkGithubConfig, fetchRepoStatus, fetchTrackedRepos } from "../../src/lib/github-provider";
+import {
+  checkGithubConfig,
+  fetchRepoStatus,
+  fetchTrackedRepos,
+} from "../../src/lib/github-provider";
 
 describe("GitHub Provider", () => {
   describe("Config detection", () => {

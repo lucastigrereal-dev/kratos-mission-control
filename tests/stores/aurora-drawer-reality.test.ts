@@ -12,31 +12,23 @@ import { z } from "zod";
 
 // ── Schema espelhado de appointment.schema.ts ─────────────────────────────────
 
-const AppointmentTypeSchema = z.enum([
-  "deep_work",
-  "meeting",
-  "review",
-  "admin",
-  "checkpoint",
-]);
+const AppointmentTypeSchema = z.enum(["deep_work", "meeting", "review", "admin", "checkpoint"]);
 
-const AppointmentStatusSchema = z.enum([
-  "pending",
-  "in_progress",
-  "completed",
-  "blocked",
-]);
+const AppointmentStatusSchema = z.enum(["pending", "in_progress", "completed", "blocked"]);
 
 const AppointmentSchema = z.object({
-  id:           z.string().uuid(),
-  titulo:       z.string().min(1).max(200),
-  descricao:    z.string().max(1000).optional(),
-  data:         z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  horario:      z.string().regex(/^\d{2}:\d{2}$/).nullable(),
-  tipo:         AppointmentTypeSchema,
-  status:       AppointmentStatusSchema,
-  projetoId:    z.string().uuid().nullable(),
-  criadoEm:     z.string().datetime(),
+  id: z.string().uuid(),
+  titulo: z.string().min(1).max(200),
+  descricao: z.string().max(1000).optional(),
+  data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  horario: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .nullable(),
+  tipo: AppointmentTypeSchema,
+  status: AppointmentStatusSchema,
+  projetoId: z.string().uuid().nullable(),
+  criadoEm: z.string().datetime(),
   atualizadoEm: z.string().datetime(),
 });
 
@@ -70,14 +62,9 @@ function appointmentTypeColor(tipo: Appointment["tipo"]): string {
   return "var(--kr-info, #3b82f6)";
 }
 
-function deriveMissionContextText(
-  missionName: string | undefined,
-  focusState: string,
-): string {
+function deriveMissionContextText(missionName: string | undefined, focusState: string): string {
   const name = missionName ?? "—";
-  return name !== "—"
-    ? `Missão: ${name}. Estado: ${focusState}.`
-    : `Estado: ${focusState}.`;
+  return name !== "—" ? `Missão: ${name}. Estado: ${focusState}.` : `Estado: ${focusState}.`;
 }
 
 // ── Fixtures ──────────────────────────────────────────────────────────────────
@@ -86,14 +73,14 @@ function makeAppointment(overrides: Partial<Appointment> = {}): Appointment {
   const today = todayStr();
   const now = new Date().toISOString();
   return AppointmentSchema.parse({
-    id:           crypto.randomUUID(),
-    titulo:       "Reunião OMNIS Lab",
-    data:         today,
-    horario:      "10:00",
-    tipo:         "meeting",
-    status:       "pending",
-    projetoId:    null,
-    criadoEm:     now,
+    id: crypto.randomUUID(),
+    titulo: "Reunião OMNIS Lab",
+    data: today,
+    horario: "10:00",
+    tipo: "meeting",
+    status: "pending",
+    projetoId: null,
+    criadoEm: now,
     atualizadoEm: now,
     ...overrides,
   });
@@ -157,10 +144,7 @@ describe("W4.5 aurora-drawer-reality — deriveAuroraAgenda", () => {
   });
 
   it("compromisso sem horário vai pro final (fallback 23:59)", () => {
-    const appts = [
-      makeAppointment({ horario: "10:00" }),
-      makeAppointment({ horario: null }),
-    ];
+    const appts = [makeAppointment({ horario: "10:00" }), makeAppointment({ horario: null })];
     const result = deriveAuroraAgenda(appts);
     expect(result[0].horario).toBe("10:00");
     expect(result[1].horario).toBeNull();

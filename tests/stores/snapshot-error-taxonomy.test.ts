@@ -1,5 +1,10 @@
 import { describe, it, expect } from "bun:test";
-import { classifyError, toSnapshotError, createApiError, ApiErrorCodeSchema } from "../../api-contract/error-taxonomy";
+import {
+  classifyError,
+  toSnapshotError,
+  createApiError,
+  ApiErrorCodeSchema,
+} from "../../api-contract/error-taxonomy";
 
 describe("Snapshot Error Taxonomy", () => {
   describe("ApiErrorCodeSchema", () => {

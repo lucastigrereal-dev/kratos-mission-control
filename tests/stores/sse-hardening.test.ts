@@ -26,13 +26,13 @@ const EventsStatusSchema = z.object({
 // ── MissionSummary (subset relevante ao useSSEToasts) ─────────────────────────
 
 const ToastableMissionSchema = z.object({
-  mission_id:       z.string(),
-  title:            z.string(),
-  status:           z.enum(["draft", "running", "paused", "completed", "failed", "cancelled"]),
-  budget_exceeded:  z.boolean().default(false),
+  mission_id: z.string(),
+  title: z.string(),
+  status: z.enum(["draft", "running", "paused", "completed", "failed", "cancelled"]),
+  budget_exceeded: z.boolean().default(false),
   approval_pending: z.boolean().default(false),
-  approval_reason:  z.string().nullable().optional(),
-  last_error:       z.string().nullable().optional(),
+  approval_reason: z.string().nullable().optional(),
+  last_error: z.string().nullable().optional(),
 });
 
 type ToastableMission = z.infer<typeof ToastableMissionSchema>;
@@ -40,10 +40,7 @@ type ToastableMission = z.infer<typeof ToastableMissionSchema>;
 // ── Lógica extraída de useSSEToasts (W5) ──────────────────────────────────────
 
 /** Gera a chave de deduplicação para um alerta de missão. */
-function toastKey(
-  type: "budget" | "approval" | "failed" | "completed",
-  missionId: string,
-): string {
+function toastKey(type: "budget" | "approval" | "failed" | "completed", missionId: string): string {
   return `${type}:${missionId}`;
 }
 
@@ -76,16 +73,18 @@ function collectToastEvents(
 
 // ── Backoff tier logic espelhado de useLiveStatus.ts ─────────────────────────
 
-const SSE_POLL_NORMAL_MS   = 10_000;
-const SSE_POLL_BACKOFF_MS  = [15_000, 30_000, 60_000, 120_000] as const;
-const SSE_MAX_FAIL_ACTIVE  = 4;
-const SSE_POLL_DEAD_MS     = 120_000;
+const SSE_POLL_NORMAL_MS = 10_000;
+const SSE_POLL_BACKOFF_MS = [15_000, 30_000, 60_000, 120_000] as const;
+const SSE_MAX_FAIL_ACTIVE = 4;
+const SSE_POLL_DEAD_MS = 120_000;
 
 function selectPollInterval(failCount: number): number {
   const isDead = failCount > SSE_MAX_FAIL_ACTIVE;
   if (isDead) return SSE_POLL_DEAD_MS;
   if (failCount === 0) return SSE_POLL_NORMAL_MS;
-  return SSE_POLL_BACKOFF_MS[Math.min(failCount - 1, SSE_POLL_BACKOFF_MS.length - 1)] ?? SSE_POLL_DEAD_MS;
+  return (
+    SSE_POLL_BACKOFF_MS[Math.min(failCount - 1, SSE_POLL_BACKOFF_MS.length - 1)] ?? SSE_POLL_DEAD_MS
+  );
 }
 
 // ── Derivação de LiveEventsStatus.connected ───────────────────────────────────

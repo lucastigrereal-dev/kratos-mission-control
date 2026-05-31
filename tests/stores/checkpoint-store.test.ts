@@ -45,7 +45,7 @@ function createStore() {
 
   function getAll(): Checkpoint[] {
     return Array.from(store.values()).sort(
-      (a, b) => new Date(b.atualizadoEm).getTime() - new Date(a.atualizadoEm).getTime()
+      (a, b) => new Date(b.atualizadoEm).getTime() - new Date(a.atualizadoEm).getTime(),
     );
   }
 
@@ -162,8 +162,9 @@ describe("Checkpoint Store — CRUD", () => {
     expect(updated?.id).toBe(cp.id);
     expect(updated?.criadoEm).toBe(cp.criadoEm);
     // atualizadoEm must be >= original (same ms is possible in fast tests)
-    expect(new Date(updated!.atualizadoEm).getTime())
-      .toBeGreaterThanOrEqual(new Date(cp.atualizadoEm).getTime());
+    expect(new Date(updated!.atualizadoEm).getTime()).toBeGreaterThanOrEqual(
+      new Date(cp.atualizadoEm).getTime(),
+    );
   });
 
   it("returns undefined when updating nonexistent", () => {

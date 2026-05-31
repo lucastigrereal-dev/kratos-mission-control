@@ -95,7 +95,10 @@ describe("assessRisk", () => {
   });
 
   it("comando com 'escrever' → risco medium ou mais", () => {
-    const { level } = assessRisk({ command: "Escrever insight no vault", requested_mode: "dry_run" });
+    const { level } = assessRisk({
+      command: "Escrever insight no vault",
+      requested_mode: "dry_run",
+    });
     expect(["medium", "high", "critical"]).toContain(level);
   });
 
@@ -161,7 +164,9 @@ describe("generateMockResponse", () => {
 
   it("sempre inclui warnings sobre dry-run", () => {
     const r = generateMockResponse({ command: "Teste", requested_mode: "dry_run" });
-    const hasWarning = r!.warnings.some((w) => w.toLowerCase().includes("dry-run") || w.toLowerCase().includes("mock"));
+    const hasWarning = r!.warnings.some(
+      (w) => w.toLowerCase().includes("dry-run") || w.toLowerCase().includes("mock"),
+    );
     expect(hasWarning).toBe(true);
   });
 
@@ -235,7 +240,10 @@ describe("previewCommand", () => {
   });
 
   it("payload_preview contém o comando", () => {
-    const result = previewCommand({ command: "Verificar saúde do OMNIS", requested_mode: "dry_run" });
+    const result = previewCommand({
+      command: "Verificar saúde do OMNIS",
+      requested_mode: "dry_run",
+    });
     expect(result.response.payload_preview?.command).toBe("Verificar saúde do OMNIS");
   });
 
@@ -282,11 +290,14 @@ describe("sendDryRun", () => {
       risk_level: "medium",
       status: "approved",
     });
-    const result = sendDryRun({
-      command: "Qualificar lead",
-      target_skill: "lead-qualifier",
-      requested_mode: "dry_run",
-    }, gate);
+    const result = sendDryRun(
+      {
+        command: "Qualificar lead",
+        target_skill: "lead-qualifier",
+        requested_mode: "dry_run",
+      },
+      gate,
+    );
     expect(result.response.mock_response).toBeDefined();
     expect(result.response.mock_response!.warnings.length).toBeGreaterThan(0);
   });
@@ -372,7 +383,7 @@ describe("ExecutionResponseSchema", () => {
   it("rejeita status inválido", () => {
     const r = ExecutionResponseSchema.safeParse({
       request_id: "req_test",
-      status: "live_sent",  // não existe
+      status: "live_sent", // não existe
       mode: "dry_run",
       source: "dry_run",
       processed_at: new Date(0).toISOString(),

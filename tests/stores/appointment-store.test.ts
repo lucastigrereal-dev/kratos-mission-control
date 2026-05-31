@@ -172,8 +172,9 @@ describe("Appointment Store — CRUD", () => {
     expect(updated?.tipo).toBe("review");
     expect(updated?.id).toBe(ap.id);
     expect(updated?.criadoEm).toBe(ap.criadoEm);
-    expect(new Date(updated!.atualizadoEm).getTime())
-      .toBeGreaterThanOrEqual(new Date(ap.atualizadoEm).getTime());
+    expect(new Date(updated!.atualizadoEm).getTime()).toBeGreaterThanOrEqual(
+      new Date(ap.atualizadoEm).getTime(),
+    );
   });
 
   it("returns undefined when updating nonexistent", () => {

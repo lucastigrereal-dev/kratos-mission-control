@@ -52,9 +52,9 @@ interface AlertsIslandData {
 // ── Lógica de mapeamento extraída de DashboardView (W6) ──────────────────────
 
 const ALERT_SEVERITY: Record<string, "critical" | "high" | "medium"> = {
-  error:    "critical",
+  error: "critical",
   degraded: "high",
-  offline:  "medium",
+  offline: "medium",
 };
 
 function pulseToSystemIsland(pulse: SystemPulseData): SystemIslandData {
@@ -72,8 +72,8 @@ function pulseToGitIsland(pulse: SystemPulseData): GitIslandData {
 function pulseToAlertsIsland(pulse: SystemPulseData): AlertsIslandData {
   return {
     alerts: pulse.alerts.map((a, i) => ({
-      id:       `sys-${i}`,
-      message:  a.error ? `${a.collector}: ${a.error}` : `${a.collector} ${a.status}`,
+      id: `sys-${i}`,
+      message: a.error ? `${a.collector}: ${a.error}` : `${a.collector} ${a.status}`,
       severity: ALERT_SEVERITY[a.status] ?? "medium",
     })),
   };
@@ -83,14 +83,14 @@ function pulseToAlertsIsland(pulse: SystemPulseData): AlertsIslandData {
 
 function makeHealthyPulse(overrides: Partial<SystemPulseData> = {}): SystemPulseData {
   return {
-    cpuPercent:    34,
-    ramPercent:    62,
+    cpuPercent: 34,
+    ramPercent: 62,
     dockerRunning: 3,
-    dockerTotal:   5,
-    gitDirty:      false,
-    gitBranch:     "feature/kratos-supreme-w0-w22",
-    health:        "healthy",
-    alerts:        [],
+    dockerTotal: 5,
+    gitDirty: false,
+    gitBranch: "feature/kratos-supreme-w0-w22",
+    health: "healthy",
+    alerts: [],
     ...overrides,
   };
 }

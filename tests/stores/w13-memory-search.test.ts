@@ -55,7 +55,7 @@ describe("scoreBadgeColor", () => {
 
   it("returns warn for 0.60 <= score < 0.85", () => {
     expect(scoreBadgeColor(0.84)).toBe("warn");
-    expect(scoreBadgeColor(0.60)).toBe("warn");
+    expect(scoreBadgeColor(0.6)).toBe("warn");
     expect(scoreBadgeColor(0.72)).toBe("warn");
   });
 
@@ -108,8 +108,8 @@ describe("shouldAutoSearch", () => {
 
   it("trims whitespace before measuring length", () => {
     expect(shouldAutoSearch("  a  ")).toBe(false); // trim → "a" (1 char)
-    expect(shouldAutoSearch(" abc ")).toBe(true);  // trim → "abc" (3 chars)
-    expect(shouldAutoSearch("   ")).toBe(false);   // trim → "" (0 chars)
+    expect(shouldAutoSearch(" abc ")).toBe(true); // trim → "abc" (3 chars)
+    expect(shouldAutoSearch("   ")).toBe(false); // trim → "" (0 chars)
   });
 });
 
@@ -210,12 +210,12 @@ describe("AkashaCollectionSchema", () => {
 
 describe("mock collections", () => {
   const MOCK_COLLECTIONS = [
-    { name: "filosofia",  count: 1_200 },
-    { name: "negocios",   count:   850 },
-    { name: "viagens",    count:   640 },
-    { name: "saude",      count:   420 },
-    { name: "tecnologia", count:   380 },
-    { name: "projetos",   count:   290 },
+    { name: "filosofia", count: 1_200 },
+    { name: "negocios", count: 850 },
+    { name: "viagens", count: 640 },
+    { name: "saude", count: 420 },
+    { name: "tecnologia", count: 380 },
+    { name: "projetos", count: 290 },
   ];
 
   it("has exactly 6 collections", () => {
@@ -262,7 +262,10 @@ describe("collection chips display limit", () => {
   });
 
   it("shows all chips when collections <= 6", () => {
-    const few = [{ name: "a", count: 1 }, { name: "b", count: 2 }];
+    const few = [
+      { name: "a", count: 1 },
+      { name: "b", count: 2 },
+    ];
     const shown = few.slice(0, MAX_CHIPS);
     expect(shown).toHaveLength(2);
   });
@@ -271,10 +274,7 @@ describe("collection chips display limit", () => {
 // ── Collection toggle logic ────────────────────────────────────────────────────
 
 describe("collection toggle (deselect when same selected)", () => {
-  function toggleCollection(
-    current: string | undefined,
-    clicked: string,
-  ): string | undefined {
+  function toggleCollection(current: string | undefined, clicked: string): string | undefined {
     return current === clicked ? undefined : clicked;
   }
 

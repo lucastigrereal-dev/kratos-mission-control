@@ -34,8 +34,8 @@ function deriveStatus(
 function parseHealthJson(json: Record<string, unknown>): boolean {
   const apiStatus = String(
     (json["collector_status"] as string | undefined) ??
-    ((json["data"] as Record<string, unknown> | undefined)?.["status"]) ??
-    "unknown",
+      (json["data"] as Record<string, unknown> | undefined)?.["status"] ??
+      "unknown",
   );
   return apiStatus !== "ok"; // true = degraded
 }

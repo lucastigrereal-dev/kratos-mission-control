@@ -13,28 +13,28 @@ import { z } from "zod";
 // ── Schema espelhado de missions.schema.ts ────────────────────────────────────
 
 const MissionSummarySchema = z.object({
-  mission_id:   z.string(),
-  title:        z.string(),
-  sector:       z.string(),
-  status:       z.enum(["draft", "running", "paused", "completed", "failed", "cancelled"]),
+  mission_id: z.string(),
+  title: z.string(),
+  sector: z.string(),
+  status: z.enum(["draft", "running", "paused", "completed", "failed", "cancelled"]),
   current_step: z.string().nullable().optional(),
-  retry_count:  z.number().int().min(0).default(0),
-  max_retries:  z.number().int().min(1).default(3),
+  retry_count: z.number().int().min(0).default(0),
+  max_retries: z.number().int().min(1).default(3),
   cumulative_cost_usd: z.number().min(0).default(0),
-  last_event_type:     z.string().nullable().optional(),
-  last_event_label:    z.string().optional(),
-  last_event_at:       z.string().nullable().optional(),
-  error_count:         z.number().int().min(0).default(0),
-  event_count:         z.number().int().min(0).default(0),
-  budget_exceeded:     z.boolean().default(false),
-  approval_pending:    z.boolean().default(false),
-  approval_reason:     z.string().nullable().optional(),
+  last_event_type: z.string().nullable().optional(),
+  last_event_label: z.string().optional(),
+  last_event_at: z.string().nullable().optional(),
+  error_count: z.number().int().min(0).default(0),
+  event_count: z.number().int().min(0).default(0),
+  budget_exceeded: z.boolean().default(false),
+  approval_pending: z.boolean().default(false),
+  approval_reason: z.string().nullable().optional(),
 });
 
 const MissionsEnvelopeSchema = z.object({
-  data:         z.array(MissionSummarySchema),
-  total:        z.number().int().min(0),
-  source:       z.enum(["live", "empty"]),
+  data: z.array(MissionSummarySchema),
+  total: z.number().int().min(0),
+  source: z.enum(["live", "empty"]),
   missions_dir: z.string().optional(),
 });
 
@@ -63,27 +63,29 @@ function collectGuardrailAlerts(missions: MissionSummary[]) {
 
 function makeMission(overrides: Partial<MissionSummary> = {}): MissionSummary {
   return MissionSummarySchema.parse({
-    mission_id:          "m-001",
-    title:               "Parallel Fabric P2",
-    sector:              "Produto & Tecnologia",
-    status:              "running",
-    current_step:        "wave-status-skill",
+    mission_id: "m-001",
+    title: "Parallel Fabric P2",
+    sector: "Produto & Tecnologia",
+    status: "running",
+    current_step: "wave-status-skill",
     cumulative_cost_usd: 0.0042,
-    last_event_at:       new Date(Date.now() - 4 * 60_000).toISOString(),
-    event_count:         12,
+    last_event_at: new Date(Date.now() - 4 * 60_000).toISOString(),
+    event_count: 12,
     ...overrides,
   });
 }
 
-function makeEnvelope(overrides: Partial<{
-  data: MissionSummary[];
-  source: "live" | "empty";
-  total: number;
-}> = {}): z.infer<typeof MissionsEnvelopeSchema> {
+function makeEnvelope(
+  overrides: Partial<{
+    data: MissionSummary[];
+    source: "live" | "empty";
+    total: number;
+  }> = {},
+): z.infer<typeof MissionsEnvelopeSchema> {
   const data = overrides.data ?? [makeMission()];
   return {
     data,
-    total:  overrides.total ?? data.length,
+    total: overrides.total ?? data.length,
     source: overrides.source ?? "live",
   };
 }
@@ -97,7 +99,9 @@ describe("W4 missions-reality — schema validation", () => {
   });
 
   it("envelope source=empty (nenhuma missão ativa) é válido", () => {
-    const result = MissionsEnvelopeSchema.safeParse(makeEnvelope({ data: [], source: "empty", total: 0 }));
+    const result = MissionsEnvelopeSchema.safeParse(
+      makeEnvelope({ data: [], source: "empty", total: 0 }),
+    );
     expect(result.success).toBe(true);
   });
 

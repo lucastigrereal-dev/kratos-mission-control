@@ -16,7 +16,6 @@ import { DashboardSnapshotDataSchema } from "../../api-contract/dashboard.schema
 import { SourceBadgeMetaSchema } from "../../api-contract/source-badge.schema";
 
 describe("Dashboard Snapshot Sources", () => {
-
   describe("Checkpoints source", () => {
     it("returns array for summary counting", () => {
       const list = getCheckpoints();
@@ -135,7 +134,11 @@ describe("Dashboard Snapshot Sources", () => {
             total: appointments.length,
           },
           contexto: contexto
-            ? { focusStatus: contexto.focusStatus, drift: contexto.drift, project: contexto.project }
+            ? {
+                focusStatus: contexto.focusStatus,
+                drift: contexto.drift,
+                project: contexto.project,
+              }
             : null,
         };
         expect(summary.checkpoints.total).toBeGreaterThanOrEqual(0);
@@ -152,25 +155,35 @@ describe("Dashboard Snapshot Sources", () => {
     it("assembles valid DashboardSnapshotData from backend sources", async () => {
       const svc = await getServicesHealthSummary();
       const ctx = getContextLatest();
-      const repoDigests = (await Promise.all(listTrackedRepos().map(async (r) => {
-        const gh = await getRepoStatus("lucastigrereal-dev", r);
-        if (!gh) return null;
-        return {
-          nome: gh.nome,
-          nomeCompleto: gh.nomeCompleto,
-          url: gh.url,
-          openPRs: gh.prs.filter((p) => p.status === "open").length,
-          openIssues: gh.openIssues,
-          ultimoPush: gh.ultimoPush,
-        };
-      }))).filter(Boolean);
+      const repoDigests = (
+        await Promise.all(
+          listTrackedRepos().map(async (r) => {
+            const gh = await getRepoStatus("lucastigrereal-dev", r);
+            if (!gh) return null;
+            return {
+              nome: gh.nome,
+              nomeCompleto: gh.nomeCompleto,
+              url: gh.url,
+              openPRs: gh.prs.filter((p) => p.status === "open").length,
+              openIssues: gh.openIssues,
+              ultimoPush: gh.ultimoPush,
+            };
+          }),
+        )
+      ).filter(Boolean);
 
       const payload = {
         summary_cards: [
           { label: "Serviços", value: `${svc.live}/${svc.total}` },
           { label: "Repos", value: `${repoDigests.length}` },
         ],
-        services: { total: svc.total, live: svc.live, degraded: svc.degraded, offline: svc.offline, unknown: svc.unknown },
+        services: {
+          total: svc.total,
+          live: svc.live,
+          degraded: svc.degraded,
+          offline: svc.offline,
+          unknown: svc.unknown,
+        },
         repos: repoDigests,
         next_actions: [{ action: ctx.reasons[0], project: ctx.project, priority: "high" }],
         health: svc.offline > 0 ? "offline" : svc.degraded > 0 ? "degraded" : "live",
@@ -215,7 +228,15 @@ describe("Dashboard Snapshot Sources", () => {
       const payload = {
         summary_cards: [],
         services: { total: 0, live: 0, degraded: 0, offline: 0, unknown: 0 },
-        repos: [{ nome: "test", url: "https://github.com/a/b", openPRs: 0, openIssues: 0, ultimoPush: new Date().toISOString() }],
+        repos: [
+          {
+            nome: "test",
+            url: "https://github.com/a/b",
+            openPRs: 0,
+            openIssues: 0,
+            ultimoPush: new Date().toISOString(),
+          },
+        ],
         next_actions: [],
         health: "live",
         updated_at: new Date().toISOString(),

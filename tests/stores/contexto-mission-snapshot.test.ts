@@ -37,28 +37,48 @@ describe("Contexto Mission Snapshot Contract", () => {
     });
 
     it("rejects invalid mode", () => {
-      expect(ContextoSnapshotDataSchema.safeParse({
-        current_context: "test", confidence: 50,
-        mode: "invalid", next_action: "test", origin: "local",
-      }).success).toBe(false);
+      expect(
+        ContextoSnapshotDataSchema.safeParse({
+          current_context: "test",
+          confidence: 50,
+          mode: "invalid",
+          next_action: "test",
+          origin: "local",
+        }).success,
+      ).toBe(false);
     });
 
     it("requires confidence as integer", () => {
-      expect(ContextoSnapshotDataSchema.safeParse({
-        current_context: "test", confidence: 50.5,
-        mode: "execution", next_action: "test", origin: "local",
-      }).success).toBe(false);
+      expect(
+        ContextoSnapshotDataSchema.safeParse({
+          current_context: "test",
+          confidence: 50.5,
+          mode: "execution",
+          next_action: "test",
+          origin: "local",
+        }).success,
+      ).toBe(false);
     });
 
     it("confidence range 0-100", () => {
-      expect(ContextoSnapshotDataSchema.safeParse({
-        current_context: "test", confidence: 101,
-        mode: "execution", next_action: "test", origin: "local",
-      }).success).toBe(false);
-      expect(ContextoSnapshotDataSchema.safeParse({
-        current_context: "test", confidence: -1,
-        mode: "execution", next_action: "test", origin: "local",
-      }).success).toBe(false);
+      expect(
+        ContextoSnapshotDataSchema.safeParse({
+          current_context: "test",
+          confidence: 101,
+          mode: "execution",
+          next_action: "test",
+          origin: "local",
+        }).success,
+      ).toBe(false);
+      expect(
+        ContextoSnapshotDataSchema.safeParse({
+          current_context: "test",
+          confidence: -1,
+          mode: "execution",
+          next_action: "test",
+          origin: "local",
+        }).success,
+      ).toBe(false);
     });
 
     it("empty project produces standby mode", () => {

@@ -14,9 +14,12 @@ describe("serviceHealthToSeverity", () => {
   it("returns ok for live", () => expect(serviceHealthToSeverity("live")).toBe("ok"));
   it("returns warn for degraded", () => expect(serviceHealthToSeverity("degraded")).toBe("warn"));
   it("returns critical for down", () => expect(serviceHealthToSeverity("down")).toBe("critical"));
-  it("returns critical for failed", () => expect(serviceHealthToSeverity("failed")).toBe("critical"));
-  it("returns critical for offline", () => expect(serviceHealthToSeverity("offline")).toBe("critical"));
-  it("returns muted for unknown status", () => expect(serviceHealthToSeverity("unknown_xyz")).toBe("muted"));
+  it("returns critical for failed", () =>
+    expect(serviceHealthToSeverity("failed")).toBe("critical"));
+  it("returns critical for offline", () =>
+    expect(serviceHealthToSeverity("offline")).toBe("critical"));
+  it("returns muted for unknown status", () =>
+    expect(serviceHealthToSeverity("unknown_xyz")).toBe("muted"));
 });
 
 describe("deriveLiveState", () => {

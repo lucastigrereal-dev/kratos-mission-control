@@ -172,8 +172,9 @@ describe("Project Store — CRUD", () => {
     expect(updated?.prioridade).toBe(1);
     expect(updated?.id).toBe(pr.id);
     expect(updated?.criadoEm).toBe(pr.criadoEm);
-    expect(new Date(updated!.atualizadoEm).getTime())
-      .toBeGreaterThanOrEqual(new Date(pr.atualizadoEm).getTime());
+    expect(new Date(updated!.atualizadoEm).getTime()).toBeGreaterThanOrEqual(
+      new Date(pr.atualizadoEm).getTime(),
+    );
   });
 
   it("returns undefined when updating nonexistent", () => {

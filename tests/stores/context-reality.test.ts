@@ -13,37 +13,41 @@ import { z } from "zod";
 // ── Esquemas copiados de context-api.schema.ts ────────────────────────────────
 
 const ContextDriftSeveritySchema = z.enum(["none", "low", "medium", "high"]);
-const ContextDriftStateSchema    = z.enum(["on_focus", "off_focus", "drifting", "unknown"]);
+const ContextDriftStateSchema = z.enum(["on_focus", "off_focus", "drifting", "unknown"]);
 
-const ContextDriftAPISchema = z.object({
-  state:                     ContextDriftStateSchema.optional(),
-  severity:                  ContextDriftSeveritySchema.optional(),
-  minutes_out_of_focus:      z.number().optional(),
-  reason:                    z.string().optional(),
-  inferred_project:          z.string().nullable().optional(),
-  expected_project:          z.string().optional(),
-  should_suggest_checkpoint: z.boolean().optional(),
-}).catchall(z.unknown());
+const ContextDriftAPISchema = z
+  .object({
+    state: ContextDriftStateSchema.optional(),
+    severity: ContextDriftSeveritySchema.optional(),
+    minutes_out_of_focus: z.number().optional(),
+    reason: z.string().optional(),
+    inferred_project: z.string().nullable().optional(),
+    expected_project: z.string().optional(),
+    should_suggest_checkpoint: z.boolean().optional(),
+  })
+  .catchall(z.unknown());
 
-const ContextCurrentAPISchema = z.object({
-  current_app:            z.string().default("—"),
-  current_title:          z.string().default("—"),
-  current_url:            z.string().default(""),
-  current_domain:         z.string().default(""),
-  project_guess:          z.string().nullable().default(null),
-  mission_guess:          z.string().nullable().default(null),
-  reason_guess:           z.string().default(""),
-  confidence:             z.number().default(0),
-  focus_project_today:    z.string().default(""),
-  on_focus:               z.boolean().default(false),
-  focus_drift_minutes:    z.number().default(0),
-  drift_minutes:          z.number().default(0),
-  active_since:           z.string().default(""),
-  context_switches_today: z.number().default(0),
-  source:                 z.string().default("fallback"),
-  collector_status:       z.string().default("unknown"),
-  drift:                  ContextDriftAPISchema.optional(),
-}).catchall(z.unknown());
+const ContextCurrentAPISchema = z
+  .object({
+    current_app: z.string().default("—"),
+    current_title: z.string().default("—"),
+    current_url: z.string().default(""),
+    current_domain: z.string().default(""),
+    project_guess: z.string().nullable().default(null),
+    mission_guess: z.string().nullable().default(null),
+    reason_guess: z.string().default(""),
+    confidence: z.number().default(0),
+    focus_project_today: z.string().default(""),
+    on_focus: z.boolean().default(false),
+    focus_drift_minutes: z.number().default(0),
+    drift_minutes: z.number().default(0),
+    active_since: z.string().default(""),
+    context_switches_today: z.number().default(0),
+    source: z.string().default("fallback"),
+    collector_status: z.string().default("unknown"),
+    drift: ContextDriftAPISchema.optional(),
+  })
+  .catchall(z.unknown());
 
 type ContextCurrentAPI = z.infer<typeof ContextCurrentAPISchema>;
 
@@ -72,8 +76,8 @@ function mapDuration(active_since: string): string {
 }
 
 function mapSourceToDataSource(src: string): "live" | "mock" | "partial" {
-  if (src === "real")  return "live";
-  if (src === "mock")  return "mock";
+  if (src === "real") return "live";
+  if (src === "mock") return "mock";
   return "partial";
 }
 
@@ -81,29 +85,29 @@ function mapSourceToDataSource(src: string): "live" | "mock" | "partial" {
 
 function makeRealPayload(overrides: Partial<ContextCurrentAPI> = {}): ContextCurrentAPI {
   return ContextCurrentAPISchema.parse({
-    current_app:            "Claude Code",
-    current_title:          "KRATOS Mission Control",
-    current_url:            "",
-    current_domain:         "kratos.local",
-    project_guess:          "KRATOS",
-    mission_guess:          "Wave execution",
-    reason_guess:           "Detectado pela janela ativa",
-    confidence:             0.86,
-    focus_project_today:    "KRATOS",
-    on_focus:               true,
-    focus_drift_minutes:    0,
-    drift_minutes:          0,
-    active_since:           "2026-05-28T14:30:00.000Z",
+    current_app: "Claude Code",
+    current_title: "KRATOS Mission Control",
+    current_url: "",
+    current_domain: "kratos.local",
+    project_guess: "KRATOS",
+    mission_guess: "Wave execution",
+    reason_guess: "Detectado pela janela ativa",
+    confidence: 0.86,
+    focus_project_today: "KRATOS",
+    on_focus: true,
+    focus_drift_minutes: 0,
+    drift_minutes: 0,
+    active_since: "2026-05-28T14:30:00.000Z",
     context_switches_today: 3,
-    source:                 "real",
-    collector_status:       "ok",
+    source: "real",
+    collector_status: "ok",
     drift: {
-      state:                "on_focus",
-      severity:             "none",
+      state: "on_focus",
+      severity: "none",
       minutes_out_of_focus: 0,
-      reason:               "Foco mantido",
-      inferred_project:     "KRATOS",
-      expected_project:     "KRATOS",
+      reason: "Foco mantido",
+      inferred_project: "KRATOS",
+      expected_project: "KRATOS",
       should_suggest_checkpoint: false,
     },
     ...overrides,
@@ -116,14 +120,14 @@ function makeMockPayload(): ContextCurrentAPI {
 
 function makeOfflinePayload(): ContextCurrentAPI {
   return makeRealPayload({
-    source:       "fallback",
-    on_focus:     false,
+    source: "fallback",
+    on_focus: false,
     drift_minutes: 25,
     drift: {
-      state:                "off_focus",
-      severity:             "medium",
+      state: "off_focus",
+      severity: "medium",
       minutes_out_of_focus: 25,
-      reason:               "AW offline",
+      reason: "AW offline",
     },
   });
 }

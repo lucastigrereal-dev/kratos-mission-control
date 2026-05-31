@@ -6,7 +6,10 @@
 
 import { describe, it, expect } from "bun:test";
 import { getLatest, refresh } from "../../backend/contexto/store";
-import { ContextSnapshotSchema, ContextoSnapshotDataSchema } from "../../api-contract/contexto.schema";
+import {
+  ContextSnapshotSchema,
+  ContextoSnapshotDataSchema,
+} from "../../api-contract/contexto.schema";
 import { SourceBadgeMetaSchema } from "../../api-contract/source-badge.schema";
 
 describe("Contexto Snapshot Store", () => {

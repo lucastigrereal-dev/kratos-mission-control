@@ -28,13 +28,61 @@ interface AkashaDailyInsight {
 }
 
 const STATIC_INSIGHTS: AkashaDailyInsight[] = [
-  { content: "Você tem poder sobre sua mente, não sobre os eventos externos. Perceba isso e encontrará sua força.", source: "Marco Aurélio · Meditações", collection: "filosofia", score: 1, isStatic: true },
-  { content: "Não busques que os acontecimentos sejam como desejas, mas deseja os acontecimentos tal como são e encontrarás tranquilidade.", source: "Epicteto · Enchiridion", collection: "filosofia", score: 1, isStatic: true },
-  { content: "Cada manhã ao levantar, pense no privilégio que é estar vivo: respirar, pensar, desfrutar, amar.", source: "Marco Aurélio · Meditações", collection: "filosofia", score: 1, isStatic: true },
-  { content: "Concentre-se em pequenas melhorias diárias. 1% melhor a cada dia = 37× melhor ao fim de um ano.", source: "James Clear · Hábitos Atômicos", collection: "performance", score: 1, isStatic: true },
-  { content: "A sorte é o que acontece quando a preparação encontra a oportunidade.", source: "Sêneca", collection: "filosofia", score: 1, isStatic: true },
-  { content: "Não é que tenhamos pouco tempo, mas que desperdiçamos muito. A vida é longa o suficiente para quem a usa bem.", source: "Sêneca · De Brevitate Vitae", collection: "filosofia", score: 1, isStatic: true },
-  { content: "A excelência não é um ato, mas um hábito. O que fazemos repetidamente — isso é o que somos.", source: "Aristóteles", collection: "filosofia", score: 1, isStatic: true },
+  {
+    content:
+      "Você tem poder sobre sua mente, não sobre os eventos externos. Perceba isso e encontrará sua força.",
+    source: "Marco Aurélio · Meditações",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content:
+      "Não busques que os acontecimentos sejam como desejas, mas deseja os acontecimentos tal como são e encontrarás tranquilidade.",
+    source: "Epicteto · Enchiridion",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content:
+      "Cada manhã ao levantar, pense no privilégio que é estar vivo: respirar, pensar, desfrutar, amar.",
+    source: "Marco Aurélio · Meditações",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content:
+      "Concentre-se em pequenas melhorias diárias. 1% melhor a cada dia = 37× melhor ao fim de um ano.",
+    source: "James Clear · Hábitos Atômicos",
+    collection: "performance",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content: "A sorte é o que acontece quando a preparação encontra a oportunidade.",
+    source: "Sêneca",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content:
+      "Não é que tenhamos pouco tempo, mas que desperdiçamos muito. A vida é longa o suficiente para quem a usa bem.",
+    source: "Sêneca · De Brevitate Vitae",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
+  {
+    content:
+      "A excelência não é um ato, mas um hábito. O que fazemos repetidamente — isso é o que somos.",
+    source: "Aristóteles",
+    collection: "filosofia",
+    score: 1,
+    isStatic: true,
+  },
 ];
 
 const DAILY_TOPICS = [
@@ -192,10 +240,10 @@ describe("PWA install threshold", () => {
       if (!hasPrompt) return false;
       return visits >= INSTALL_THRESHOLD;
     }
-    expect(canInstall(5, true, true)).toBe(false);   // dismissed
-    expect(canInstall(5, false, false)).toBe(false);  // no browser prompt
-    expect(canInstall(5, false, true)).toBe(true);    // all conditions met
-    expect(canInstall(2, false, true)).toBe(false);   // not enough visits
+    expect(canInstall(5, true, true)).toBe(false); // dismissed
+    expect(canInstall(5, false, false)).toBe(false); // no browser prompt
+    expect(canInstall(5, false, true)).toBe(true); // all conditions met
+    expect(canInstall(2, false, true)).toBe(false); // not enough visits
   });
 });
 
@@ -205,10 +253,7 @@ describe("manifest.webmanifest", () => {
   let manifest: Record<string, unknown>;
 
   try {
-    const raw = readFileSync(
-      join(process.cwd(), "public", "manifest.webmanifest"),
-      "utf-8"
-    );
+    const raw = readFileSync(join(process.cwd(), "public", "manifest.webmanifest"), "utf-8");
     manifest = JSON.parse(raw) as Record<string, unknown>;
   } catch {
     manifest = {};
@@ -257,7 +302,13 @@ describe("manifest.webmanifest", () => {
 
 describe("isFromAkasha derivation", () => {
   it("returns true when insight.isStatic is false", () => {
-    const insight: AkashaDailyInsight = { content: "live", source: "akasha", collection: "test", score: 0.9, isStatic: false };
+    const insight: AkashaDailyInsight = {
+      content: "live",
+      source: "akasha",
+      collection: "test",
+      score: 0.9,
+      isStatic: false,
+    };
     const isFromAkasha = insight.isStatic === false;
     expect(isFromAkasha).toBe(true);
   });

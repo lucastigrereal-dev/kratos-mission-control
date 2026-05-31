@@ -12,13 +12,13 @@ import { resolve } from "node:path";
 const ROUTES_DIR = resolve(import.meta.dirname ?? ".", "../src/routes");
 
 const EXPECTED_ROUTES = [
-  "index.tsx",        // / (Dashboard)
-  "agora.tsx",        // /agora
-  "agenda.tsx",       // /agenda
-  "checkpoints.tsx",  // /checkpoints
-  "projetos.tsx",     // /projetos
-  "contexto.tsx",     // /contexto
-  "sistema.tsx",      // /sistema
+  "index.tsx", // / (Dashboard)
+  "agora.tsx", // /agora
+  "agenda.tsx", // /agenda
+  "checkpoints.tsx", // /checkpoints
+  "projetos.tsx", // /projetos
+  "contexto.tsx", // /contexto
+  "sistema.tsx", // /sistema
 ];
 
 interface CheckResult {
@@ -77,7 +77,8 @@ function main() {
   let failed = 0;
 
   for (const r of results) {
-    const routePath = r.route.replace(".tsx", "") === "index" ? "/" : `/${r.route.replace(".tsx", "")}`;
+    const routePath =
+      r.route.replace(".tsx", "") === "index" ? "/" : `/${r.route.replace(".tsx", "")}`;
     const ok = r.exists && r.hasCreateFileRoute && r.hasComponent && !r.hasPlaceholder;
 
     if (ok) {

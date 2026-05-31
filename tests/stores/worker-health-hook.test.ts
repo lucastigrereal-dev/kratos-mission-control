@@ -7,7 +7,11 @@ const HealthCheckSchema = z.object({
   service: z.string(),
   version: z.string(),
   checks: z.object({
-    services: z.object({ total: z.number().int(), healthy: z.number().int(), degraded: z.number().int() }),
+    services: z.object({
+      total: z.number().int(),
+      healthy: z.number().int(),
+      degraded: z.number().int(),
+    }),
   }),
   updated_at: z.string().datetime(),
 });

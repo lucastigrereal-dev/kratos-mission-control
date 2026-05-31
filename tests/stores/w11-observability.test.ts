@@ -19,15 +19,15 @@ type LogLevel = "debug" | "info" | "warn" | "error";
 
 const PROD_EMITS: Record<LogLevel, boolean> = {
   debug: false,
-  info:  false,
-  warn:  true,
+  info: false,
+  warn: true,
   error: true,
 };
 
 const DEV_EMITS: Record<LogLevel, boolean> = {
   debug: true,
-  info:  true,
-  warn:  true,
+  info: true,
+  warn: true,
   error: true,
 };
 
@@ -55,11 +55,11 @@ function isDeadState(retryCount: number, maxRetries: number): boolean {
 // ── Web Vitals rating espelhada de webVitals.ts ───────────────────────────────
 
 const THRESHOLDS: Record<string, [number, number]> = {
-  LCP:  [2500, 4000],
-  CLS:  [0.1,  0.25],
-  FCP:  [1800, 3000],
-  TTFB: [800,  1800],
-  INP:  [200,  500],
+  LCP: [2500, 4000],
+  CLS: [0.1, 0.25],
+  FCP: [1800, 3000],
+  TTFB: [800, 1800],
+  INP: [200, 500],
 };
 
 type VitalRating = "good" | "needs-improvement" | "poor";
@@ -150,7 +150,8 @@ describe("W11 observability — Web Vitals ratings", () => {
   describe("LCP thresholds (good ≤2500ms, poor >4000ms)", () => {
     it("2000ms → good", () => expect(getRating("LCP", 2000)).toBe("good"));
     it("2500ms → good (no limite)", () => expect(getRating("LCP", 2500)).toBe("good"));
-    it("3000ms → needs-improvement", () => expect(getRating("LCP", 3000)).toBe("needs-improvement"));
+    it("3000ms → needs-improvement", () =>
+      expect(getRating("LCP", 3000)).toBe("needs-improvement"));
     it("5000ms → poor", () => expect(getRating("LCP", 5000)).toBe("poor"));
   });
 
@@ -169,7 +170,8 @@ describe("W11 observability — Web Vitals ratings", () => {
 
   describe("TTFB thresholds (good ≤800ms, poor >1800ms)", () => {
     it("500ms → good", () => expect(getRating("TTFB", 500)).toBe("good"));
-    it("1200ms → needs-improvement", () => expect(getRating("TTFB", 1200)).toBe("needs-improvement"));
+    it("1200ms → needs-improvement", () =>
+      expect(getRating("TTFB", 1200)).toBe("needs-improvement"));
     it("2000ms → poor", () => expect(getRating("TTFB", 2000)).toBe("poor"));
   });
 

@@ -36,7 +36,9 @@ type TaskEnvelope = z.infer<typeof TaskEnvelopeSchema>;
 
 // ── Helpers de fixture ────────────────────────────────────────────────────────
 
-function makeLiveEnvelope(tasks: Array<Partial<z.infer<typeof TaskItemSchema>>> = []): TaskEnvelope {
+function makeLiveEnvelope(
+  tasks: Array<Partial<z.infer<typeof TaskItemSchema>>> = [],
+): TaskEnvelope {
   return {
     data: tasks.map((t) => ({
       id: t.id ?? "task-1",
@@ -54,7 +56,9 @@ function makeLiveEnvelope(tasks: Array<Partial<z.infer<typeof TaskItemSchema>>> 
   };
 }
 
-function makeMockEnvelope(tasks: Array<Partial<z.infer<typeof TaskItemSchema>>> = []): TaskEnvelope {
+function makeMockEnvelope(
+  tasks: Array<Partial<z.infer<typeof TaskItemSchema>>> = [],
+): TaskEnvelope {
   return { ...makeLiveEnvelope(tasks), source: "mock" };
 }
 
@@ -103,9 +107,15 @@ describe("W1 tasks — path SQLite real (source: live)", () => {
 
   it("status padrão é 'inbox' quando ausente", () => {
     const task = TaskItemSchema.parse({
-      id: "t1", title: "T", project_id: "", status: "inbox",
-      priority: "medium", source: "manual", due_date: "",
-      created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+      id: "t1",
+      title: "T",
+      project_id: "",
+      status: "inbox",
+      priority: "medium",
+      source: "manual",
+      due_date: "",
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
     });
     expect(task.status).toBe("inbox");
   });
@@ -115,9 +125,7 @@ describe("W1 tasks — path SQLite real (source: live)", () => {
 
 describe("W1 tasks — path fallback mock (source: mock)", () => {
   it("envelope mock passa o schema", () => {
-    const envelope = makeMockEnvelope([
-      { id: "mock-001", title: "Mock task", status: "doing" },
-    ]);
+    const envelope = makeMockEnvelope([{ id: "mock-001", title: "Mock task", status: "doing" }]);
     expect(TaskEnvelopeSchema.safeParse(envelope).success).toBe(true);
   });
 
@@ -198,9 +206,7 @@ describe("W1 tasks — mapeamento para TasksIslandData", () => {
   });
 
   it("totalCount reflete número total de tarefas", () => {
-    const envelope = makeLiveEnvelope([
-      { id: "t1" }, { id: "t2" }, { id: "t3" },
-    ]);
+    const envelope = makeLiveEnvelope([{ id: "t1" }, { id: "t2" }, { id: "t3" }]);
     expect(envelopeToIslandData(envelope).totalCount).toBe(3);
   });
 
@@ -212,7 +218,8 @@ describe("W1 tasks — mapeamento para TasksIslandData", () => {
 
   it("urgentes são limitados a 5 (TDAH — não sobrecarregar)", () => {
     const tasks = Array.from({ length: 10 }, (_, i) => ({
-      id: `t${i}`, status: "doing",
+      id: `t${i}`,
+      status: "doing",
     }));
     const island = envelopeToIslandData(makeLiveEnvelope(tasks));
     expect(island.urgent.length).toBeLessThanOrEqual(5);

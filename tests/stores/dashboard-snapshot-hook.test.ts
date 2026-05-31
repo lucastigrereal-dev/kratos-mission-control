@@ -18,7 +18,13 @@ describe("Dashboard Snapshot Hook Contract", () => {
           { label: "Repos", value: `${repos.length}`, detail: "tracked" },
           { label: "Confiança", value: `${ctx.confidence}%`, detail: ctx.project },
         ],
-        services: { total: svc.total, live: svc.live, degraded: svc.degraded, offline: svc.offline, unknown: svc.unknown },
+        services: {
+          total: svc.total,
+          live: svc.live,
+          degraded: svc.degraded,
+          offline: svc.offline,
+          unknown: svc.unknown,
+        },
         repos: repos.map((r) => ({
           nome: r,
           nomeCompleto: `lucastigrereal-dev/${r}`,
@@ -27,8 +33,17 @@ describe("Dashboard Snapshot Hook Contract", () => {
           openIssues: 0,
           ultimoPush: new Date().toISOString(),
         })),
-        next_actions: [{ action: ctx.reasons[0] ?? "N/A", project: ctx.project, priority: "high" as const }],
-        health: svc.offline > 0 ? "offline" : svc.degraded > 0 ? "degraded" : svc.unknown === svc.total ? "unknown" : "live",
+        next_actions: [
+          { action: ctx.reasons[0] ?? "N/A", project: ctx.project, priority: "high" as const },
+        ],
+        health:
+          svc.offline > 0
+            ? "offline"
+            : svc.degraded > 0
+              ? "degraded"
+              : svc.unknown === svc.total
+                ? "unknown"
+                : "live",
         updated_at: new Date().toISOString(),
       };
 

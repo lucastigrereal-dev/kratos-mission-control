@@ -12,7 +12,13 @@ describe("Snapshot Contract Regression", () => {
   describe("Contexto Snapshot — success", () => {
     it("produces valid ContextoSnapshotData from store", () => {
       const raw = getLatest();
-      const data = { current_context: `${raw.project} — ${raw.mission}`, confidence: raw.confidence, mode: raw.project ? "execution" : "standby", next_action: raw.reasons[0] ?? "N/A", origin: "local" };
+      const data = {
+        current_context: `${raw.project} — ${raw.mission}`,
+        confidence: raw.confidence,
+        mode: raw.project ? "execution" : "standby",
+        next_action: raw.reasons[0] ?? "N/A",
+        origin: "local",
+      };
       expect(ContextoSnapshotDataSchema.safeParse(data).success).toBe(true);
     });
   });
@@ -27,7 +33,27 @@ describe("Snapshot Contract Regression", () => {
     it("produces valid DashboardSnapshotData from all sources", async () => {
       const svc = await getServicesHealthSummary();
       const repos = fetchTrackedRepos();
-      const payload = { summary_cards: [{ label: "Serviços", value: `${svc.live}/${svc.total}` }], services: { total: svc.total, live: svc.live, degraded: svc.degraded, offline: svc.offline, unknown: svc.unknown }, repos: repos.map((r) => ({ nome: r, nomeCompleto: `lucastigrereal-dev/${r}`, url: `https://github.com/lucastigrereal-dev/${r}`, openPRs: 0, openIssues: 0, ultimoPush: new Date().toISOString() })), next_actions: [], health: "live", updated_at: new Date().toISOString() };
+      const payload = {
+        summary_cards: [{ label: "Serviços", value: `${svc.live}/${svc.total}` }],
+        services: {
+          total: svc.total,
+          live: svc.live,
+          degraded: svc.degraded,
+          offline: svc.offline,
+          unknown: svc.unknown,
+        },
+        repos: repos.map((r) => ({
+          nome: r,
+          nomeCompleto: `lucastigrereal-dev/${r}`,
+          url: `https://github.com/lucastigrereal-dev/${r}`,
+          openPRs: 0,
+          openIssues: 0,
+          ultimoPush: new Date().toISOString(),
+        })),
+        next_actions: [],
+        health: "live",
+        updated_at: new Date().toISOString(),
+      };
       expect(DashboardSnapshotDataSchema.safeParse(payload).success).toBe(true);
     });
   });
@@ -57,14 +83,25 @@ describe("Snapshot Contract Regression", () => {
 
   describe("Stale detection via SourceBadgeMeta", () => {
     it("stale=true marks outdated data", () => {
-      const meta = SourceBadgeMetaSchema.safeParse({ source: "stale", stale: true, updated_at: new Date(Date.now() - 3600000).toISOString(), errors: ["Dados com mais de 1h"] });
+      const meta = SourceBadgeMetaSchema.safeParse({
+        source: "stale",
+        stale: true,
+        updated_at: new Date(Date.now() - 3600000).toISOString(),
+        errors: ["Dados com mais de 1h"],
+      });
       expect(meta.success).toBe(true);
     });
   });
 
   describe("Partial data is valid", () => {
     it("partial source with errors is valid metadata", () => {
-      const meta = SourceBadgeMetaSchema.safeParse({ source: "partial", stale: true, updated_at: new Date().toISOString(), error_code: "external_unavailable", errors: ["OMNIS offline, GitHub ok"] });
+      const meta = SourceBadgeMetaSchema.safeParse({
+        source: "partial",
+        stale: true,
+        updated_at: new Date().toISOString(),
+        error_code: "external_unavailable",
+        errors: ["OMNIS offline, GitHub ok"],
+      });
       expect(meta.success).toBe(true);
     });
   });
