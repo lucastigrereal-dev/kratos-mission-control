@@ -29,10 +29,29 @@ export function useGlobalShortcuts(): void {
       const mod = e.ctrlKey || e.metaKey;
       if (!mod) return;
 
-      if (e.key === "k" || e.key === "K") {
-        e.preventDefault();
-        window.dispatchEvent(new CustomEvent("kratos:toggle-aurora"));
-        return;
+      switch (e.key.toLowerCase()) {
+        case "k": {
+          e.preventDefault();
+          window.dispatchEvent(new CustomEvent("kratos:open-command-palette"));
+          return;
+        }
+        case "m": {
+          e.preventDefault();
+          navigate({ to: "/agora" });
+          return;
+        }
+        case "h": {
+          e.preventDefault();
+          navigate({ to: "/sistema" });
+          return;
+        }
+        case "f": {
+          e.preventDefault();
+          navigate({ to: "/ilhas/$islandId", params: { islandId: "omnis" } });
+          return;
+        }
+        default:
+          break;
       }
 
       const route = SHORTCUTS[e.key];

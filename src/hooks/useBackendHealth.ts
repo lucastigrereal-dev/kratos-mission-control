@@ -60,7 +60,8 @@ async function pingBackend(): Promise<PingResult> {
         "unknown",
     );
 
-    return { reachable: true, degraded: apiStatus !== "ok" };
+    // backend respondeu = está UP. "error"/"degraded" = coletores parciais, não backend offline
+    return { reachable: true, degraded: false };
   } catch {
     // Erro de rede ou abort (timeout) → backend não alcançável
     return { reachable: false };

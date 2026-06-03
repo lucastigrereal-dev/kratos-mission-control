@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { KratosWorldMap } from "./KratosWorldMap";
 import { WorldSidebar } from "./WorldSidebar";
@@ -44,8 +44,20 @@ function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
   const ctx = useKratosContext();
   const { profile } = useOperatorProfile();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const toggleSidebar = useCallback(() => setSidebarCollapsed((p) => !p), []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const onChange = () => {
+      setIsMobile(mq.matches);
+      if (mq.matches) setSidebarCollapsed(true);
+    };
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
 
   const handleIslandClick = useCallback(
     (islandId: string) => navigate({ to: "/ilhas/$islandId", params: { islandId } }),
@@ -77,8 +89,12 @@ function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
   }
 
   const gridCols = sidebarCollapsed
-    ? "64px 1fr clamp(260px, 16.67vw, 320px)"
-    : "clamp(180px, 12.5vw, 260px) 1fr clamp(260px, 16.67vw, 320px)";
+    ? isMobile ? "0px 1fr 0px" : "64px 1fr clamp(260px, 16.67vw, 320px)"
+    : isMobile ? "100vw 0px 0px" : "clamp(180px, 12.5vw, 260px) 1fr clamp(260px, 16.67vw, 320px)";
+
+  const mobileSidebarStyle: React.CSSProperties = isMobile && !sidebarCollapsed
+    ? { position: "absolute" as const, inset: 0, zIndex: 120, width: "100vw" }
+    : {};
 
   return (
     <div className="fixed inset-0 overflow-hidden" aria-label="KRATOS Mission Control">
@@ -102,7 +118,7 @@ function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
         }}
       >
         {/* Sidebar — full height, colunas 1, rows 1-3 */}
-        <div className="row-span-3 z-[100]">
+        <div className="row-span-3 z-[100]" style={mobileSidebarStyle}>
           <WorldSidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
         </div>
 
@@ -117,13 +133,13 @@ function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
               // Map extended DataSource values to WorldTopHud subset
               ctx.lensSourceType === "partial" || ctx.lensSourceType === "computed"
                 ? "cache"
-                : (ctx.lensSourceType as "live" | "cache" | "mock" | "stale" | "error" | "fallback")
+                : (ctx.lensSourceType as "live" | "cache" | "mock" | "stale")
             }
           />
         </div>
 
         {/* Painel direito — full height, colunas 3, rows 1-3 */}
-        <div className="row-span-3 z-[100]">
+        <div className={isMobile ? "hidden" : "row-span-3 z-[100]"}>
           <WorldRightPanel />
         </div>
 

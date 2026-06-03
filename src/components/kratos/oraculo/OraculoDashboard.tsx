@@ -14,7 +14,7 @@ import {
 } from "recharts";
 import { AlertTriangle, Activity, TrendingUp } from "lucide-react";
 import { useOraculo } from "../../../hooks/useOraculo";
-import { LoadingState } from "../base/LoadingState";
+import { OraculoDashboardSkeleton } from "@/components/kratos/ui/Skeleton";
 import { ErrorState } from "../base/ErrorState";
 import type { OmnisHealthDimension, OraculoHistoryPoint } from "../../../../api-contract/omnis-health.schema";
 
@@ -185,7 +185,7 @@ function HistoryChart({ data }: { data: OraculoHistoryPoint[] }) {
 export function OraculoDashboard() {
   const { score, history, isLoading, isError } = useOraculo(7);
 
-  if (isLoading) return <LoadingState lines={6} />;
+  if (isLoading) return <OraculoDashboardSkeleton />;
 
   if (isError || !score) {
     return (

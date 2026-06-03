@@ -1,5 +1,6 @@
 import { CheckCircle, XCircle, Clock, AlertTriangle, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/kratos/ui/EmptyState";
 import { useApprovals, type ApprovalItem, type ApprovalStatus } from "@/hooks/useApprovals";
 
 // ── Risk badge ────────────────────────────────────────────────────────────────
@@ -154,14 +155,18 @@ export function ApprovalCenter({ className, showAll = false }: ApprovalCenterPro
         </p>
       )}
       {isLoading && (
-        <p className="text-xs" style={{ color: "rgba(255,255,255,0.40)" }}>
-          Carregando…
-        </p>
+        <div className="space-y-2 py-2">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="h-16 rounded-lg animate-pulse" style={{ background: "rgba(255,255,255,0.04)" }} />
+          ))}
+        </div>
       )}
       {!isLoading && !isError && approvals.length === 0 && (
-        <p className="text-xs text-center py-4" style={{ color: "rgba(255,255,255,0.30)" }}>
-          Nenhuma aprovação pendente
-        </p>
+        <EmptyState
+          title="Nenhuma aprovação pendente"
+          description="Todas as aprovações foram resolvidas."
+          compact
+        />
       )}
 
       {/* Pending */}

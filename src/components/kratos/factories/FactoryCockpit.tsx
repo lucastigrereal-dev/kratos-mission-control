@@ -1,5 +1,7 @@
 import { Activity, AlertCircle, CheckCircle2, Clock, ExternalLink, Pause } from "lucide-react";
 import { GlassPanel } from "@/components/kratos/ui-primitives/GlassPanel";
+import { EmptyState } from "@/components/kratos/ui/EmptyState";
+import { FactoryCardSkeleton } from "@/components/kratos/ui/Skeleton";
 import { useFactories, type Factory, type FactoryStatus } from "@/hooks/useFactories";
 
 // ── Status config ─────────────────────────────────────────────────────────
@@ -116,11 +118,10 @@ export function FactoryCockpit() {
         <p className="text-[11px] font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--kratos-text-muted)" }}>
           Multi-Factory Cockpit
         </p>
-        <div className="flex items-center justify-center h-24">
-          <Clock className="h-5 w-5 animate-spin" style={{ color: "var(--kratos-text-muted)" }} />
-          <span className="ml-2 text-[12px]" style={{ color: "var(--kratos-text-muted)" }}>
-            Carregando factories…
-          </span>
+        <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}>
+          <FactoryCardSkeleton />
+          <FactoryCardSkeleton />
+          <FactoryCardSkeleton />
         </div>
       </GlassPanel>
     );
@@ -147,19 +148,22 @@ export function FactoryCockpit() {
       <p className="text-[11px] font-semibold mb-3 uppercase tracking-wide" style={{ color: "var(--kratos-text-muted)" }}>
         Multi-Factory Cockpit
       </p>
-      <div
-        className="grid gap-3"
-        style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}
-      >
-        {factories.map((factory) => (
-          <FactoryCard key={factory.id} factory={factory} />
-        ))}
-        {factories.length === 0 && (
-          <span className="col-span-full text-[12px] text-center py-6" style={{ color: "var(--kratos-text-muted)" }}>
-            Nenhuma factory encontrada
-          </span>
-        )}
-      </div>
+      {factories.length === 0 ? (
+        <EmptyState
+          title="Nenhuma factory ativa"
+          description="Nenhuma factory encontrada no momento."
+          action={{ label: "Nova factory", onClick: () => {} }}
+        />
+      ) : (
+        <div
+          className="grid gap-3"
+          style={{ gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))" }}
+        >
+          {factories.map((factory) => (
+            <FactoryCard key={factory.id} factory={factory} />
+          ))}
+        </div>
+      )}
     </GlassPanel>
   );
 }

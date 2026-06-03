@@ -8,6 +8,7 @@ import { OfflineBanner } from "./OfflineBanner";
 import { BackendOfflineBanner } from "../base/BackendStatusBadge";
 import { PWAInstallPrompt } from "./PWAInstallPrompt";
 import { useGlobalShortcuts } from "@/hooks/useGlobalShortcuts";
+import { useCommandPalette } from "@/hooks/useCommandPalette";
 import { useSSEToasts } from "@/hooks/useSSEToasts";
 
 const SIDEBAR_KEY = "kratos.sidebar.collapsed";
@@ -18,6 +19,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [auroraOpen, setAuroraOpen] = useState(false);
 
   useGlobalShortcuts();
+  const { CommandPalette } = useCommandPalette();
   useSSEToasts(); // dispara toasts para guardrails e eventos críticos do OMNIS
 
   useEffect(() => {
@@ -133,6 +135,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* W6-B2b: PWA install chip — bottom-left, after 3 visits */}
       <PWAInstallPrompt />
+
+      {/* W12-01: Command Palette */}
+      <CommandPalette />
     </div>
   );
 }

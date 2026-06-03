@@ -43,7 +43,7 @@ export function WorldTopHud({
   return (
     <div
       className={cn(
-        "flex items-center justify-between gap-4 px-5 py-3 select-none",
+        "flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4 px-3 sm:px-5 py-2 sm:py-3 select-none",
         className,
       )}
       style={{
@@ -84,7 +84,7 @@ export function WorldTopHud({
             Mission Control
           </p>
         </div>
-        {sourceType !== "live" && (
+        {sourceType !== "live" && sourceType !== "cache" && (
           <span
             className="ml-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase"
             style={{
@@ -100,7 +100,7 @@ export function WorldTopHud({
       </div>
 
       {/* Direita: Stats com badges MOCK */}
-      <div className="flex items-center gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
         {/* Energia */}
         <div className="flex items-start gap-1.5">
           <Zap className="h-4 w-4 mt-0.5" style={{ color: "#FACC15" }} />

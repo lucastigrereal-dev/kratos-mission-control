@@ -4,8 +4,8 @@ import { IslandPageHeader } from "./shared/IslandPageHeader";
 import { IslandPageFrame } from "./shared/IslandPageFrame";
 import { useIslandDock } from "./shared/IslandDockContext";
 import { GlassPanel } from "@/components/kratos/ui-primitives/GlassPanel";
-import { LoadingState } from "@/components/kratos/base/LoadingState";
-import { EmptyState } from "@/components/kratos/base/EmptyState";
+import { MissionCardSkeleton } from "@/components/kratos/ui/Skeleton";
+import { EmptyState } from "@/components/kratos/ui/EmptyState";
 import { useMissions } from "@/hooks/useMissions";
 import type { MissionSummary } from "../../../../api-contract/missions.schema";
 
@@ -203,7 +203,11 @@ export function MissionsScreen({
   return (
     <IslandPageFrame theme="omnis">
       {loading ? (
-        <LoadingState lines={4} />
+        <div className="space-y-3">
+          <MissionCardSkeleton />
+          <MissionCardSkeleton />
+          <MissionCardSkeleton />
+        </div>
       ) : error || (isEmpty && !missions.length) ? (
         <EmptyState
           title="Sem missões registradas"
@@ -252,6 +256,7 @@ export function MissionsScreen({
               <EmptyState
                 title="Fila vazia"
                 description="Nenhuma missão registrada — execute `omnis run` para iniciar."
+                action={{ label: "Nova missão", onClick: () => {} }}
               />
             ) : (
               missions.map((m) => (

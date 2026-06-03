@@ -1,6 +1,7 @@
 import { Activity, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 import { GlassPanel } from "@/components/kratos/ui-primitives/GlassPanel";
+import { HealthScoreCardSkeleton } from "@/components/kratos/ui/Skeleton";
 import { useOmnisHealthScore } from "@/hooks/useOmnisHealthScore";
 import type { OmnisHealthDimension } from "../../../../api-contract/omnis-health.schema";
 
@@ -67,13 +68,7 @@ export function HealthScoreCard() {
   const [expanded, setExpanded] = useState(false);
 
   if (isLoading) {
-    return (
-      <GlassPanel padding="md" className="animate-pulse space-y-2">
-        <div className="h-3 w-32 rounded" style={{ background: "var(--kratos-surface-4)" }} />
-        <div className="h-6 w-16 rounded" style={{ background: "var(--kratos-surface-4)" }} />
-        <div className="h-1.5 w-full rounded" style={{ background: "var(--kratos-surface-4)" }} />
-      </GlassPanel>
-    );
+    return <HealthScoreCardSkeleton />;
   }
 
   if (!healthScore) {
