@@ -14,7 +14,7 @@ import {
 } from "../lib/analytics/kratosAnalytics";
 
 // ── SSE polling backoff constants ────────────────────────────────────────────
-const SSE_POLL_NORMAL_MS = 10_000; // healthy: poll every 10s
+const SSE_POLL_NORMAL_MS = 15_000; // healthy: poll every 15s — W7-10: mínimo 15s (era 10s)
 const SSE_POLL_BACKOFF_MS = [15_000, 30_000, 60_000, 120_000] as const; // per-tier backoff
 const SSE_MAX_FAIL_ACTIVE = 4; // failures before entering maintenance mode
 const SSE_POLL_DEAD_MS = 120_000; // maintenance mode: poll every 2 min
