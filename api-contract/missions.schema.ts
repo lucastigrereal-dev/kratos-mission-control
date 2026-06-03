@@ -55,3 +55,45 @@ export const MissionEventLogSchema = z.object({
 
 export type MissionEvent = z.infer<typeof MissionEventSchema>;
 export type MissionEventLog = z.infer<typeof MissionEventLogSchema>;
+
+// ── W7-05: Mission Detail ────────────────────────────────────────────────────
+
+export const MissionStepSchema = z.object({
+  step_id: z.string(),
+  label: z.string(),
+  module: z.string().optional(),
+  command: z.string().optional(),
+  status: z.enum(["pending", "running", "done", "failed", "skipped"]),
+  output: z.string().optional(),
+  duration_ms: z.number().min(0).optional(),
+  started_at: z.string().nullable().optional(),
+  completed_at: z.string().nullable().optional(),
+  notes: z.string().optional(),
+});
+
+export const MissionDetailSchema = z.object({
+  mission_id: z.string(),
+  title: z.string(),
+  sector: z.string(),
+  status: z.enum(["draft", "running", "paused", "completed", "failed", "cancelled"]),
+  objective: z.string().optional(),
+  intent: z.string().optional(),
+  dry_run: z.boolean().default(true),
+  steps: z.array(MissionStepSchema).default([]),
+  event_log: z.array(MissionEventSchema).default([]),
+  todo_md: z.string().nullable().optional(),
+  cumulative_cost_usd: z.number().min(0).default(0),
+  created_at: z.string().optional(),
+  completed_at: z.string().nullable().optional(),
+  warnings: z.array(z.string()).default([]),
+  blockers: z.array(z.string()).default([]),
+});
+
+export const MissionDetailEnvelopeSchema = z.object({
+  data: MissionDetailSchema.nullable(),
+  source: z.enum(["live", "error", "not_found"]),
+});
+
+export type MissionStep = z.infer<typeof MissionStepSchema>;
+export type MissionDetail = z.infer<typeof MissionDetailSchema>;
+export type MissionDetailEnvelope = z.infer<typeof MissionDetailEnvelopeSchema>;

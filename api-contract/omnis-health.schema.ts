@@ -45,3 +45,20 @@ export type OmnisHealthDimension = z.infer<typeof OmnisHealthDimensionSchema>;
 export type OmnisHealthCheck = z.infer<typeof OmnisHealthCheckSchema>;
 export type OmnisHealthScore = z.infer<typeof OmnisHealthScoreSchema>;
 export type OmnisHealthEnvelope = z.infer<typeof OmnisHealthEnvelopeSchema>;
+
+// ── W7-06: Oráculo History ────────────────────────────────────────────────────
+
+export const OraculoHistoryPointSchema = z.object({
+  date: z.string(),       // ISO date "2026-06-02"
+  score: z.number().min(0).max(100),
+  status: z.enum(["healthy", "degraded", "critical"]),
+});
+
+export const OraculoHistoryEnvelopeSchema = z.object({
+  data: z.array(OraculoHistoryPointSchema),
+  days: z.number().int().min(1),
+  source: z.enum(["live", "error", "partial"]),
+});
+
+export type OraculoHistoryPoint = z.infer<typeof OraculoHistoryPointSchema>;
+export type OraculoHistoryEnvelope = z.infer<typeof OraculoHistoryEnvelopeSchema>;
