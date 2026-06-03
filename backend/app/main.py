@@ -63,6 +63,8 @@ from app.routes.omnis_runs import router as omnis_runs_router
 from app.routes.content_drafts import router as content_drafts_router
 from app.routes.missions import router as missions_router
 from app.routes.operator_profile import router as operator_profile_router
+from app.routes.factories import router as factories_router
+from app.routes.recovery import router as recovery_router
 
 app.include_router(health_router)
 app.include_router(tasks_router)
@@ -110,6 +112,8 @@ app.include_router(content_drafts_router)
 app.include_router(missions_router)
 app.include_router(operator_profile_router)
 app.include_router(replay_router)
+app.include_router(factories_router)
+app.include_router(recovery_router)
 
 
 @app.get("/")
