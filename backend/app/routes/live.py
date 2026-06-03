@@ -9,7 +9,7 @@ from app.services.live_event_service import build_live_payload
 router = APIRouter(tags=["live"])
 
 # OMNIS SSE endpoint — default :8765 (pode ser sobrescrito via env)
-OMNIS_SSE_URL = os.environ.get("OMNIS_SSE_URL", "http://localhost:8765/live/stream")
+OMNIS_SSE_URL = os.environ.get("OMNIS_SSE_URL", "http://127.0.0.1:8765/live/stream")
 _OMNIS_SSE_TIMEOUT = 30.0  # segundos para conectar ao OMNIS
 
 
