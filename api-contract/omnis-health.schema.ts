@@ -1,5 +1,20 @@
 import { z } from "zod";
 
+export const OmnisHealthMetricSchema = z.object({
+  name: z.string(),
+  value: z.number(),
+  status: z.enum(["ok", "warning", "critical"]),
+  detail: z.string().optional(),
+});
+
+export const OmnisHealthDimensionSchema = z.object({
+  name: z.string(),
+  weight: z.number(),
+  score: z.number(),
+  status: z.enum(["healthy", "degraded", "critical"]),
+  metrics: z.array(OmnisHealthMetricSchema).default([]),
+});
+
 export const OmnisHealthCheckSchema = z.object({
   name: z.string(),
   score: z.number().int().min(0),
@@ -9,10 +24,14 @@ export const OmnisHealthCheckSchema = z.object({
 });
 
 export const OmnisHealthScoreSchema = z.object({
-  score: z.number().int().min(0).max(100),
-  color: z.enum(["green", "yellow", "red"]),
-  generated_at: z.string(),
-  checks: z.array(OmnisHealthCheckSchema).default([]),
+  score: z.number().min(0).max(100),
+  status: z.enum(["healthy", "degraded", "critical"]),
+  color: z.enum(["green", "yellow", "red"]).optional(),
+  dimensions: z.array(OmnisHealthDimensionSchema).default([]),
+  alerts: z.array(z.string()).default([]),
+  timestamp: z.string(),
+  generated_at: z.string().optional(),
+  checks: z.array(OmnisHealthCheckSchema).default([]).optional(),
 });
 
 export const OmnisHealthEnvelopeSchema = z.object({
@@ -21,6 +40,8 @@ export const OmnisHealthEnvelopeSchema = z.object({
   log_path: z.string().optional(),
 });
 
+export type OmnisHealthMetric = z.infer<typeof OmnisHealthMetricSchema>;
+export type OmnisHealthDimension = z.infer<typeof OmnisHealthDimensionSchema>;
 export type OmnisHealthCheck = z.infer<typeof OmnisHealthCheckSchema>;
 export type OmnisHealthScore = z.infer<typeof OmnisHealthScoreSchema>;
 export type OmnisHealthEnvelope = z.infer<typeof OmnisHealthEnvelopeSchema>;
