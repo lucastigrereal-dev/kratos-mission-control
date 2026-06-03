@@ -23,6 +23,7 @@ import {
   sendDryRun,
   getWriteBridgeConfig,
   resolveExecutionMode,
+  resolveWriteBridgeSourceBadge,
   _resetIdCounter,
 } from "../../src/lib/omnis-write-bridge";
 
@@ -340,6 +341,14 @@ describe("getWriteBridgeConfig", () => {
 
   it("resolveExecutionMode retorna dry_run", () => {
     expect(resolveExecutionMode()).toBe("dry_run");
+  });
+
+  it("source badge inicial reflete dry_run disponível, não offline", () => {
+    expect(resolveWriteBridgeSourceBadge(getWriteBridgeConfig())).toBe("dry_run");
+  });
+
+  it("source badge pós-execução continua dry_run", () => {
+    expect(resolveWriteBridgeSourceBadge(getWriteBridgeConfig(), "dry_run")).toBe("dry_run");
   });
 });
 

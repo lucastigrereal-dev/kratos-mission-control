@@ -8,6 +8,7 @@
 import { describe, it, expect } from "bun:test";
 import { ContextSnapshotSchema } from "../../api-contract/contexto.schema";
 import { GithubRepoStatusSchema } from "../../api-contract/github.schema";
+import { OmnisHealthEnvelopeSchema } from "../../api-contract/omnis-health.schema";
 import { OmnisStatusSchema } from "../../api-contract/omnis.schema";
 import { ServiceSchema } from "../../api-contract/service.schema";
 import { SourceBadgeMetaSchema } from "../../api-contract/source-badge.schema";
@@ -64,6 +65,42 @@ describe("Backend Contract Regression", () => {
     it("live data validates against schema", () => {
       const status = getOmnisStatus();
       const result = OmnisStatusSchema.safeParse(status);
+      expect(result.success).toBe(true);
+    });
+  });
+
+  describe("OmnisHealth envelope stability", () => {
+    it("accepts the live OMNIS metric detail null shape", () => {
+      const result = OmnisHealthEnvelopeSchema.safeParse({
+        data: {
+          score: 92.6,
+          status: "healthy",
+          color: "green",
+          dimensions: [
+            {
+              name: "infraestrutura",
+              weight: 0.25,
+              score: 100,
+              status: "healthy",
+              metrics: [
+                {
+                  name: "containers_healthy",
+                  value: 1,
+                  status: "ok",
+                  detail: null,
+                },
+              ],
+            },
+          ],
+          alerts: [],
+          timestamp: "2026-06-03T16:43:49.184131-03:00",
+          generated_at: "2026-06-03T16:43:49.184131-03:00",
+          checks: [],
+        },
+        source: "live",
+        log_path: "http://localhost:8765/oraculo/health-score?dry_run=true",
+      });
+
       expect(result.success).toBe(true);
     });
   });

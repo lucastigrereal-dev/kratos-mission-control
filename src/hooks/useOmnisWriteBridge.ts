@@ -7,7 +7,12 @@
  */
 
 import { useState, useCallback } from "react";
-import { previewCommand, sendDryRun, getWriteBridgeConfig } from "@/lib/omnis-write-bridge";
+import {
+  previewCommand,
+  sendDryRun,
+  getWriteBridgeConfig,
+  resolveWriteBridgeSourceBadge,
+} from "@/lib/omnis-write-bridge";
 import type {
   MissionCommand,
   ExecutionResponse,
@@ -155,11 +160,7 @@ export function useOmnisWriteBridge(targetSkill?: string): OmnisWriteBridgeState
 
   // Source badge derivado do estado
   const sourceBadge: OmnisWriteBridgeState["sourceBadge"] =
-    dryRunResponse?.source === "dry_run"
-      ? "dry_run"
-      : config.omnis_base_url_configured === false
-        ? "live_unavailable"
-        : "mock";
+    resolveWriteBridgeSourceBadge(config, dryRunResponse?.source);
 
   return {
     phase,

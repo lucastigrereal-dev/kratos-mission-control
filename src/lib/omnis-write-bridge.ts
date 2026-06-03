@@ -319,3 +319,13 @@ export function resolveExecutionMode(): ExecutionMode {
   // Em modo local, sempre dry_run
   return "dry_run";
 }
+
+export function resolveWriteBridgeSourceBadge(
+  config: WriteBridgeConfig,
+  responseSource?: ExecutionResponse["source"],
+): "dry_run" | "mock" | "live_unavailable" {
+  if (responseSource === "dry_run") return "dry_run";
+  if (config.mode === "dry_run" && config.dry_run_available) return "dry_run";
+  if (config.omnis_base_url_configured === false) return "live_unavailable";
+  return "mock";
+}

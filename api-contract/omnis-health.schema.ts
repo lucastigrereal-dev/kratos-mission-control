@@ -4,7 +4,7 @@ export const OmnisHealthMetricSchema = z.object({
   name: z.string(),
   value: z.number(),
   status: z.enum(["ok", "warning", "critical"]),
-  detail: z.string().optional(),
+  detail: z.string().nullable().optional(),
 });
 
 export const OmnisHealthDimensionSchema = z.object({
