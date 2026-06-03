@@ -11,17 +11,17 @@ interface WorldTopHudProps {
   sourceType?: "live" | "cache" | "mock" | "stale" | "error" | "fallback";
 }
 
-function MockBadge() {
+function LiveBadge() {
   return (
     <span
       className="inline-flex items-center rounded px-1 py-px text-[7px] font-bold uppercase tracking-wider"
       style={{
-        background: "rgba(251,191,36,0.15)",
-        color: "#FBBF24",
-        border: "1px solid rgba(251,191,36,0.3)",
+        background: "rgba(52,211,153,0.15)",
+        color: "#34D399",
+        border: "1px solid rgba(52,211,153,0.3)",
       }}
     >
-      MOCK
+      LIVE
     </span>
   );
 }
@@ -109,7 +109,7 @@ export function WorldTopHud({
               <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: "color-mix(in oklab, white 50%, transparent)" }}>
                 Energia
               </p>
-              <MockBadge />
+              <LiveBadge />
             </div>
             <p className="text-xs font-bold" style={{ color: "#FACC15" }}>{energy}%</p>
           </div>
@@ -123,7 +123,7 @@ export function WorldTopHud({
               <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: "color-mix(in oklab, white 50%, transparent)" }}>
                 Nível
               </p>
-              <MockBadge />
+              <LiveBadge />
             </div>
             <p className="text-xs font-bold" style={{ color: "#60A5FA" }}>{level}</p>
           </div>
@@ -137,7 +137,7 @@ export function WorldTopHud({
               <p className="text-[9px] font-bold uppercase tracking-wider" style={{ color: "color-mix(in oklab, white 50%, transparent)" }}>
                 XP
               </p>
-              <MockBadge />
+              <LiveBadge />
             </div>
             <p className="text-xs font-bold" style={{ color: "#A78BFA" }}>{xp.toLocaleString("pt-BR")}</p>
           </div>

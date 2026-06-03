@@ -12,6 +12,7 @@ import {
   useKratosContext,
 } from "./KratosContext";
 import type { DashboardLoaderData } from "@/hooks/useDashboard";
+import { useOperatorProfile } from "@/hooks/useOperatorProfile";
 
 /* --------------------------------------------------*\
  * Arquitetura de camadas:
@@ -41,6 +42,7 @@ export function KratosWorldPage({ ssrData }: KratosWorldPageProps) {
 function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
   const navigate = useNavigate();
   const ctx = useKratosContext();
+  const { profile } = useOperatorProfile();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
 
   const toggleSidebar = useCallback(() => setSidebarCollapsed((p) => !p), []);
@@ -107,10 +109,10 @@ function KratosWorldPageInner({ ssrData }: { ssrData?: DashboardLoaderData }) {
         {/* Top HUD — coluna 2, row 1 */}
         <div className="z-[90]">
           <WorldTopHud
-            operatorName="Lucas"
-            energy={87}
-            level={47}
-            xp={32780}
+            operatorName={profile?.name ?? "Lucas"}
+            energy={profile?.energy ?? 87}
+            level={profile?.level ?? 47}
+            xp={profile?.xp ?? 32780}
             sourceType={
               // Map extended DataSource values to WorldTopHud subset
               ctx.lensSourceType === "partial" || ctx.lensSourceType === "computed"
