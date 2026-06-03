@@ -1,3 +1,5 @@
+import { useState, useEffect, useCallback } from "react";
+import { Rocket } from "lucide-react";
 import { SectionHeader } from "@/components/kratos/base/SectionHeader";
 import { LoadingState } from "@/components/kratos/base/LoadingState";
 import { EmptyState } from "@/components/kratos/base/EmptyState";
@@ -10,11 +12,16 @@ import { CheckpointCard } from "@/components/kratos/agora/CheckpointCard";
 import { AuroraShortcutCard } from "@/components/kratos/agora/AuroraShortcutCard";
 import { SystemPulseStrip } from "@/components/kratos/agora/SystemPulseStrip";
 import { MiniAgenda, type AgendaItem } from "@/components/kratos/agora/MiniAgenda";
+import { MissionLaunchModal } from "@/components/kratos/missions/MissionLaunchModal";
+import { LiveMissionMonitor } from "@/components/kratos/missions/LiveMissionMonitor";
+import { MissionTemplates } from "@/components/kratos/missions/MissionTemplates";
+import type { MissionTemplate } from "@/hooks/useMissionTemplates";
 import { useCheckpoints, useCreateCheckpoint, useUpdateCheckpoint } from "@/hooks/useCheckpoints";
 import { useAppointments } from "@/hooks/useAppointments";
 import { useLiveStatus } from "@/hooks/useLiveStatus";
 import { useDriftDetection } from "@/hooks/useDriftDetection";
 import { useMissionLens } from "@/hooks/useMissionLens";
+import { useMissions } from "@/hooks/useMissions";
 import { DriftIndicator } from "@/components/kratos/shell/DriftIndicator";
 import { ZombieBadge } from "@/components/kratos/base/ZombieBadge";
 import { SourceBadgeIndicator } from "@/components/kratos/base/SourceBadgeIndicator";
@@ -111,6 +118,28 @@ export function AgoraView() {
   const miniAgendaItems = deriveMiniAgenda(appointments ?? []);
   const drift = useDriftDetection();
   const { sourceType: lensSourceType, lastUpdatedAt: lensUpdatedAt } = useMissionLens();
+  const { missions } = useMissions(10);
+  const activeMission = missions.find((m) => m.status === "running") ?? null;
+  const [launchOpen, setLaunchOpen] = useState(false);
+  const [launchDefaults, setLaunchDefaults] = useState<{ requestText: string; objective: string; dryRun: boolean }>({
+    requestText: "",
+    objective: "",
+    dryRun: true,
+  });
+
+  useEffect(() => {
+    const handler = () => {
+      setLaunchDefaults({ requestText: "", objective: "", dryRun: true });
+      setLaunchOpen(true);
+    };
+    window.addEventListener("kratos:open-mission-launch", handler);
+    return () => window.removeEventListener("kratos:open-mission-launch", handler);
+  }, []);
+
+  const handleSelectTemplate = useCallback((t: MissionTemplate) => {
+    setLaunchDefaults({ requestText: t.request_text, objective: t.objective, dryRun: t.dry_run });
+    setLaunchOpen(true);
+  }, []);
 
   if (isLoading) {
     return (
@@ -226,6 +255,19 @@ export function AgoraView() {
         description="Uma tela, uma decisão. O resto espera."
         right={
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLaunchOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-semibold transition-colors hover:opacity-90"
+              style={{
+                background: "var(--kr-aurora)",
+                color: "#fff",
+              }}
+              title="Lançar nova missão"
+            >
+              <Rocket className="h-3 w-3" />
+              Nova missão
+            </button>
             <SourceBadgeIndicator
               meta={{
                 source: lensSourceType,
@@ -316,6 +358,24 @@ export function AgoraView() {
         />
       </div>
 
+      <div className="pt-4">
+        <h3
+          className="mb-2 text-[11px] font-semibold uppercase tracking-wider"
+          style={{ color: "var(--kr-text-muted)" }}
+        >
+          Missão ativa
+        </h3>
+        <div
+          className="rounded-xl p-4"
+          style={{
+            background: "var(--kr-surface-deep)",
+            border: "1px solid var(--kr-glass-border)",
+          }}
+        >
+          <LiveMissionMonitor missionId={activeMission?.mission_id ?? null} />
+        </div>
+      </div>
+
       <AuroraShortcutCard
         onOpen={() => {
           const event = new CustomEvent("kratos:open-aurora");
@@ -338,6 +398,24 @@ export function AgoraView() {
 
         <MiniAgenda items={miniAgendaItems} />
       </div>
+
+      <div className="pt-4 space-y-3">
+        <h3
+          className="text-[11px] font-semibold uppercase tracking-wider"
+          style={{ color: "var(--kr-text-muted)" }}
+        >
+          Templates de missão
+        </h3>
+        <MissionTemplates onSelect={handleSelectTemplate} />
+      </div>
+
+      <MissionLaunchModal
+        open={launchOpen}
+        onClose={() => setLaunchOpen(false)}
+        defaultRequestText={launchDefaults.requestText}
+        defaultObjective={launchDefaults.objective}
+        defaultDryRun={launchDefaults.dryRun}
+      />
     </div>
   );
 }

@@ -330,6 +330,45 @@ const MOCK_REGISTRY: Record<string, unknown> = {
     avg_engagement_pct: 4.7,
     posts_published_7d: 14,
   },
+  // ── W18-01: Mission launch mock ─────────────────────────────────────────────
+  "/missions/execute": {
+    mission_id: `mock-launch-${Date.now()}`,
+    title: "Missão simulada via KRATOS",
+    status: "running",
+    estimated_cost_usd: 0.0035,
+    roi_score: 0.72,
+    dry_run: true,
+    launched_at: new Date().toISOString(),
+  },
+  // ── W18-02: Mission progress mocks ──────────────────────────────────────────
+  "/missions/mock-m1/progress": {
+    mission_id: "mock-m1",
+    status: "running",
+    current_step_id: "wave-status-skill",
+    steps: [
+      { step_id: "plan", label: "Planejar", status: "done", progress_pct: 100 },
+      { step_id: "wave-status-skill", label: "Executar wave-status", status: "running", progress_pct: 45, started_at: new Date(Date.now() - 2 * 60_000).toISOString() },
+      { step_id: "test", label: "Testar", status: "pending", progress_pct: 0 },
+      { step_id: "deploy", label: "Deploy", status: "pending", progress_pct: 0 },
+    ],
+    cumulative_cost_usd: 0.0042,
+    score_reflection: 0.78,
+    started_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  "/missions/mock-m2/progress": {
+    mission_id: "mock-m2",
+    status: "paused",
+    current_step_id: null,
+    steps: [
+      { step_id: "obs", label: "Observar", status: "done", progress_pct: 100 },
+      { step_id: "fix", label: "Corrigir", status: "failed", progress_pct: 30, started_at: new Date(Date.now() - 120 * 60_000).toISOString() },
+    ],
+    cumulative_cost_usd: 0.0011,
+    score_reflection: 0.35,
+    started_at: new Date(Date.now() - 3 * 60 * 60_000).toISOString(),
+    updated_at: new Date(Date.now() - 2 * 60 * 60_000).toISOString(),
+  },
 };
 
 /** Finds best-match mock for a given path (most specific prefix wins). */
@@ -380,6 +419,14 @@ export async function apiPost<B = unknown>(
   body: B,
   timeoutMs = DEFAULT_TIMEOUT_MS,
 ): Promise<FetchResult> {
+  // W18-01: Mock mode shortcut for POST
+  if (USE_MOCKS) {
+    const mock = findMock(path);
+    if (mock !== undefined) {
+      return { ok: true, status: 200, raw: mock };
+    }
+  }
+
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       method: "POST",

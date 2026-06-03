@@ -8,7 +8,10 @@ import {
   Crosshair,
   Search,
   Command,
+  CrosshairIcon,
+  Zap,
 } from "lucide-react";
+import { useMissions } from "@/hooks/useMissions";
 
 export interface CommandItem {
   id: string;
@@ -30,6 +33,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const { missions, isLoading: missionsLoading } = useMissions(20);
 
   const commands: CommandItem[] = useMemo(
     () => [
@@ -40,7 +44,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
         icon: <Rocket className="h-4 w-4" />,
         shortcut: "Ctrl+M",
         action: () => {
-          navigate({ to: "/agora" });
+          window.dispatchEvent(new CustomEvent("kratos:open-mission-launch"));
           onClose();
         },
       },
@@ -89,8 +93,19 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
           onClose();
         },
       },
+      // W18-03: Missões passadas como comandos dinâmicos
+      ...missions.map((m) => ({
+        id: `mission-${m.mission_id}`,
+        label: m.title,
+        description: `${m.sector} · ${m.status}`,
+        icon: <CrosshairIcon className="h-4 w-4" />,
+        action: () => {
+          navigate({ to: "/agora", search: { mission: m.mission_id } });
+          onClose();
+        },
+      })),
     ],
-    [navigate, onClose],
+    [navigate, onClose, missions],
   );
 
   const filtered = useMemo(() => {
@@ -169,7 +184,7 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar comando..."
+            placeholder="Buscar comando ou missão..."
             className="flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--kratos-text-muted)]"
             style={{ color: "var(--kratos-text-primary)" }}
             aria-label="Buscar comando"
@@ -183,55 +198,59 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
 
         {/* Results */}
         <div ref={listRef} className="max-h-[40vh] overflow-y-auto py-1">
-          {filtered.length === 0 ? (
+          {missionsLoading && filtered.length === 0 && (
+            <div className="px-4 py-6 text-center text-sm" style={{ color: "var(--kratos-text-muted)" }}>
+              Carregando missões...
+            </div>
+          )}
+          {filtered.length === 0 && !missionsLoading && (
             <div className="px-4 py-6 text-center text-sm" style={{ color: "var(--kratos-text-muted)" }}>
               Nenhum comando encontrado
             </div>
-          ) : (
-            filtered.map((cmd, idx) => {
-              const selected = idx === selectedIndex;
-              return (
-                <button
-                  key={cmd.id}
-                  type="button"
-                  data-selected={selected}
-                  onClick={() => cmd.action()}
-                  className={cn(
-                    "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors",
-                    selected && "bg-white/5",
-                  )}
-                  style={{
-                    background: selected ? "rgba(255,255,255,0.06)" : "transparent",
-                  }}
-                >
-                  <div
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
-                    style={{ background: "var(--kratos-surface-4)", color: "var(--kratos-text-secondary)" }}
-                  >
-                    {cmd.icon}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[13px] font-medium" style={{ color: "var(--kratos-text-primary)" }}>
-                      {cmd.label}
-                    </div>
-                    {cmd.description && (
-                      <div className="text-[11px]" style={{ color: "var(--kratos-text-muted)" }}>
-                        {cmd.description}
-                      </div>
-                    )}
-                  </div>
-                  {cmd.shortcut && (
-                    <span
-                      className="text-[10px] kratos-mono px-1.5 py-0.5 rounded shrink-0"
-                      style={{ background: "var(--kratos-surface-4)", color: "var(--kratos-text-muted)" }}
-                    >
-                      {cmd.shortcut}
-                    </span>
-                  )}
-                </button>
-              );
-            })
           )}
+          {filtered.map((cmd, idx) => {
+            const selected = idx === selectedIndex;
+            return (
+              <button
+                key={cmd.id}
+                type="button"
+                data-selected={selected}
+                onClick={() => cmd.action()}
+                className={cn(
+                  "flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors",
+                  selected && "bg-white/5",
+                )}
+                style={{
+                  background: selected ? "rgba(255,255,255,0.06)" : "transparent",
+                }}
+              >
+                <div
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                  style={{ background: "var(--kratos-surface-4)", color: "var(--kratos-text-secondary)" }}
+                >
+                  {cmd.icon}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-medium" style={{ color: "var(--kratos-text-primary)" }}>
+                    {cmd.label}
+                  </div>
+                  {cmd.description && (
+                    <div className="text-[11px]" style={{ color: "var(--kratos-text-muted)" }}>
+                      {cmd.description}
+                    </div>
+                  )}
+                </div>
+                {cmd.shortcut && (
+                  <span
+                    className="text-[10px] kratos-mono px-1.5 py-0.5 rounded shrink-0"
+                    style={{ background: "var(--kratos-surface-4)", color: "var(--kratos-text-muted)" }}
+                  >
+                    {cmd.shortcut}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
 
         {/* Footer hints */}
@@ -248,7 +267,10 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
             <span>·</span>
             <span>↵ selecionar</span>
           </span>
-          <span>Command Palette</span>
+          <span className="flex items-center gap-1">
+            <Zap className="h-3 w-3" />
+            {missions.length} missões
+          </span>
         </div>
       </div>
     </div>
