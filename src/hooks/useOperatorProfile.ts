@@ -13,6 +13,12 @@ export interface OperatorProfile {
   energy: number;
   level: number;
   xp: number;
+  conquistas?: string[];
+  breakdown?: {
+    nivel_formula: string;
+    xp_components: { testes: number; writebacks: number; missoes: number };
+    seed: { waves_mergeadas: number; testes_passando: number };
+  };
 }
 
 interface OperatorProfileResponse {

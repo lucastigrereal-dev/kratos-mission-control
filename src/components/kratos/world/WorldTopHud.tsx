@@ -29,9 +29,9 @@ function LiveBadge() {
 export function WorldTopHud({
   className,
   operatorName = "Lucas",
-  energy = 87,
-  level = 47,
-  xp = 32780,
+  energy = 0,
+  level = 0,
+  xp = 0,
   sourceType = "live",
 }: WorldTopHudProps) {
   const now = useMemo(() => new Date(), []);
