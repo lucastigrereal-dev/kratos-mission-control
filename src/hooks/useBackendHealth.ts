@@ -13,7 +13,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 // ── Constantes ────────────────────────────────────────────────────────────────
 
-const BACKEND_HEALTH_URL = "http://localhost:5100/health";
+const BACKEND_HEALTH_URL = `${typeof window !== "undefined" ? (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5100") : "http://localhost:5100"}/health`;
 const POLL_INTERVAL_MS = 30_000; // poll a cada 30s
 const OFFLINE_THRESHOLD = 2; // falhas consecutivas de rede → "offline"
 const FETCH_TIMEOUT_MS = 5_000; // timeout por tentativa
