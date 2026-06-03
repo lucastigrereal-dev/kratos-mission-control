@@ -340,6 +340,26 @@ const MOCK_REGISTRY: Record<string, unknown> = {
     dry_run: true,
     launched_at: new Date().toISOString(),
   },
+  // ── S2: Economic Brain dashboard mock
+  "/economic-brain/dashboard": {
+    generated_at: new Date().toISOString(),
+    source: "mock",
+    roi_avg_7d: 1.42,
+    cost_week: {
+      period: "week",
+      total_usd: 0.0847,
+    },
+    top3_expensive: [
+      { mission_id: "mock-m1", total_usd: 0.0042 },
+      { mission_id: "mock-m2", total_usd: 0.0011 },
+      { mission_id: "mock-m3", total_usd: 0.0008 },
+    ],
+    top3_profitable: [
+      { mission_id: "mock-m1", roi: 2.14 },
+      { mission_id: "mock-m4", roi: 1.85 },
+      { mission_id: "mock-m2", roi: 1.33 },
+    ],
+  },
   // ── W18-02: Mission progress mocks ──────────────────────────────────────────
   "/missions/mock-m1/progress": {
     mission_id: "mock-m1",
