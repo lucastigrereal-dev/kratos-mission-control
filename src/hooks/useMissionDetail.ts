@@ -32,7 +32,7 @@ export function useMissionDetail(missionId: string | null) {
     staleTime: 15_000,
     refetchInterval: (q) => {
       const status = q.state.data?.detail?.status;
-      return status === "running" ? 10_000 : 60_000;
+      return status === "running" ? 15_000 : 60_000; // W7-10: mínimo 15s (era 10s)
     },
     retry: 1,
   });

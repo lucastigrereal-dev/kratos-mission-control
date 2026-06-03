@@ -145,8 +145,8 @@ export function useSystemPulse(): UseSystemPulseResult {
   const query = useQuery({
     queryKey: ["system", "pulse"],
     queryFn: fetchSnapshot,
-    staleTime: 10_000,
-    refetchInterval: 10_000,
+    staleTime: 15_000,
+    refetchInterval: 15_000, // W7-10: mínimo 15s (era 10s)
     retry: false,
   });
 
