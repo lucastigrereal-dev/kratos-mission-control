@@ -32,6 +32,7 @@ import { useTasksToday } from "@/hooks/useTasks";
 import { useProjectsAPI } from "@/hooks/useProjects";
 import { useSystemPulse } from "@/hooks/useSystemPulse";
 import { useMissions } from "@/hooks/useMissions";
+import { useLiveStream } from "@/hooks/useLiveStream";
 import { ActiveMissionsPanel } from "@/components/kratos/omnis/ActiveMissionsPanel";
 import { InsightOfTheDay } from "@/components/kratos/akasha/InsightOfTheDay";
 
@@ -105,6 +106,9 @@ export function DashboardView({
 
   // W4: Missions reais do OMNIS
   const { missions, sourceType: missionsSourceType, isLoading: missionsLoading } = useMissions(5);
+
+  // SSE-KRATOS: mantém conexão ativa para invalidar queries em tempo real
+  useLiveStream();
 
   const systemIslandData: SystemIslandData | null = pulse
     ? { cpuPercent: pulse.cpuPercent, ramPercent: pulse.ramPercent, health: pulse.health }

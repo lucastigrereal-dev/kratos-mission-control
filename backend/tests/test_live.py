@@ -602,3 +602,13 @@ def test_snapshot_no_section_fully_missing():
     ]
     for section in required:
         assert section in data, f"Required section '{section}' missing from snapshot"
+
+
+# ── SSE-KRATOS proxy tests ─────────────────────────────────────────────────────
+
+@pytest.mark.timeout(5)
+def test_stream_returns_eventstream_header():
+    """/live/stream must return Content-Type: text/event-stream."""
+    resp = client.get("/live/stream")
+    assert resp.status_code == 200
+    assert resp.headers.get("content-type", "").startswith("text/event-stream")
