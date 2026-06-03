@@ -48,6 +48,24 @@ def update_approval(approval_id: str, body: UpdateApprovalBody):
     return {"source": "real", "data": item}
 
 
+@router.post("/{approval_id}/approve")
+def approve_approval(approval_id: str):
+    """Convenience endpoint: set status=approved."""
+    item = approval_service.update_approval(approval_id, "approved")
+    if item is None:
+        raise HTTPException(404, "Approval not found")
+    return {"source": "real", "data": item}
+
+
+@router.post("/{approval_id}/reject")
+def reject_approval(approval_id: str):
+    """Convenience endpoint: set status=rejected."""
+    item = approval_service.update_approval(approval_id, "rejected")
+    if item is None:
+        raise HTTPException(404, "Approval not found")
+    return {"source": "real", "data": item}
+
+
 @router.delete("/{approval_id}")
 def delete_approval(approval_id: str):
     if not approval_service.delete_approval(approval_id):
