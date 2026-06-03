@@ -1,59 +1,61 @@
-"""omnis_health — lê health_scores.jsonl do OMNIS e retorna último score.
+"""omnis_health — proxy para o endpoint /oraculo/health-score do OMNIS Core.
 
 Nunca executa o scorer (evita side-effects no KRATOS).
+Faz fetch para http://localhost:8765/oraculo/health-score?dry_run=true.
 Sem dado real = {data: null}.
 """
 from __future__ import annotations
 import json
 import os
-from pathlib import Path
+import urllib.request
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/omnis-health", tags=["omnis-health"])
 
-OMNIS_DIR = Path(os.environ.get("OMNIS_DIR", r"C:\Users\lucas\omnis-control"))
-HEALTH_LOG = OMNIS_DIR / "logs" / "health_scores.jsonl"
+OMNIS_HEALTH_URL = os.environ.get(
+    "OMNIS_HEALTH_URL", "http://localhost:8765/oraculo/health-score?dry_run=true"
+)
 
-_COLOR_GREEN  = "green"
+_COLOR_GREEN = "green"
 _COLOR_YELLOW = "yellow"
-_COLOR_RED    = "red"
+_COLOR_RED = "red"
 
 
-def _derive_color(score: int) -> str:
-    if score >= 70:
+def _derive_color(score: float) -> str:
+    if score >= 80:
         return _COLOR_GREEN
-    if score >= 40:
+    if score >= 50:
         return _COLOR_YELLOW
     return _COLOR_RED
 
 
-def _read_latest() -> dict | None:
-    """Lê última linha do JSONL. Retorna None se arquivo ausente/vazio."""
+def _fetch_from_omnis() -> dict | None:
+    """Faz GET para OMNIS Core e retorna payload bruto."""
     try:
-        if not HEALTH_LOG.exists():
-            return None
-        lines = [l for l in HEALTH_LOG.read_text(encoding="utf-8").splitlines() if l.strip()]
-        if not lines:
-            return None
-        raw = json.loads(lines[-1])
-        score = int(raw.get("score", 0))
-        # Formato compacto: {date, score} — derivo color e normalizo campo
-        return {
-            "score": score,
-            "color": raw.get("color") or _derive_color(score),
-            "generated_at": raw.get("generated_at") or raw.get("date", ""),
-            "checks": raw.get("checks", []),
-        }
+        with urllib.request.urlopen(OMNIS_HEALTH_URL, timeout=5) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+            # Normaliza para o formato esperado pelo frontend
+            score = float(raw.get("score", 0))
+            return {
+                "score": score,
+                "status": raw.get("status", "degraded"),
+                "color": _derive_color(score),
+                "dimensions": raw.get("dimensions", []),
+                "alerts": raw.get("alerts", []),
+                "timestamp": raw.get("timestamp", ""),
+                "generated_at": raw.get("timestamp", ""),
+                "checks": [],  # compatibilidade com schema antigo
+            }
     except Exception:
         return None
 
 
 @router.get("/score")
 def omnis_health_score():
-    """Último health_score do OMNIS — lê logs/health_scores.jsonl."""
-    data = _read_latest()
+    """Proxy do último health_score do OMNIS Core."""
+    data = _fetch_from_omnis()
     return {
         "data": data,
         "source": "live" if data else "error",
-        "log_path": str(HEALTH_LOG),
+        "log_path": OMNIS_HEALTH_URL,
     }
