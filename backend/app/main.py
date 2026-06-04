@@ -65,6 +65,7 @@ from app.routes.missions import router as missions_router
 from app.routes.operator_profile import router as operator_profile_router
 from app.routes.factories import router as factories_router
 from app.routes.recovery import router as recovery_router
+from app.routes.execute import router as execute_router
 
 app.include_router(health_router)
 app.include_router(tasks_router)
@@ -114,6 +115,7 @@ app.include_router(operator_profile_router)
 app.include_router(replay_router)
 app.include_router(factories_router)
 app.include_router(recovery_router)
+app.include_router(execute_router)
 
 
 @app.get("/")
