@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import { apiGet } from "../lib/api/client";
 
 export type FactoryStatus = "running" | "active" | "paused" | "failed" | "idle";
@@ -26,7 +26,7 @@ interface FactoriesResult {
 }
 
 async function fetchFactories(): Promise<FactoriesResult> {
-  const result = await apiGet("/factories/status");
+  const result = await apiGet("/oraculo/recommendations");
   if (!result.ok) return { factories: [], source: "error" };
   const raw = result.raw as { data?: Factory[]; source?: string };
   return {
@@ -51,3 +51,4 @@ export function useFactories() {
     isError: query.isError,
   };
 }
+

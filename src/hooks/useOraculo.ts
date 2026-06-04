@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+﻿import { useQuery } from "@tanstack/react-query";
 import {
   OmnisHealthEnvelopeSchema,
   OraculoHistoryEnvelopeSchema,
@@ -8,7 +8,7 @@ import {
 import { apiGet } from "../lib/api/client";
 import type { DataSource } from "../../api-contract/source-badge.schema";
 
-// ── Score ────────────────────────────────────────────────────────────────────
+// â”€â”€ Score â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 interface OraculoScoreResult {
   score: OmnisHealthScore | null;
@@ -16,7 +16,7 @@ interface OraculoScoreResult {
 }
 
 async function fetchOraculoScore(): Promise<OraculoScoreResult> {
-  const result = await apiGet("/omnis-health/score");
+  const result = await apiGet("/oraculo/health-score");
   if (!result.ok) return { score: null, sourceType: "error" };
   const parsed = OmnisHealthEnvelopeSchema.safeParse(result.raw);
   if (!parsed.success || !parsed.data.data)
@@ -43,7 +43,7 @@ export function useOraculoScore() {
   };
 }
 
-// ── History 7 dias ───────────────────────────────────────────────────────────
+// â”€â”€ History 7 dias â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 interface OraculoHistoryResult {
   history: OraculoHistoryPoint[];
@@ -64,7 +64,7 @@ export function useOraculoHistory(days = 7) {
   const query = useQuery({
     queryKey: ["oraculo-history", days],
     queryFn: () => fetchOraculoHistory(days),
-    staleTime: 300_000,   // 5 min — histórico muda pouco
+    staleTime: 300_000,   // 5 min â€” histÃ³rico muda pouco
     refetchInterval: 600_000,
     retry: 1,
   });
@@ -77,7 +77,7 @@ export function useOraculoHistory(days = 7) {
   };
 }
 
-// ── Combined hook ─────────────────────────────────────────────────────────────
+// â”€â”€ Combined hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export function useOraculo(days = 7) {
   const scoreResult = useOraculoScore();
@@ -92,3 +92,4 @@ export function useOraculo(days = 7) {
     isError: scoreResult.isError && historyResult.isError,
   };
 }
+
