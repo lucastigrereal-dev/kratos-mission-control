@@ -127,13 +127,40 @@ def test_collect_summary_uses_omnis_server_first():
         assert data["source_badge"] == "confirmed"
 
 
-def test_collect_summary_falls_back_when_http_fails():
+def test_collect_summary_falls_back_when_http_fails(tmp_path, monkeypatch):
+    # Hermetic: no state.json on the (mocked) path -> partial badge, honest values.
+    import app.collectors.omnis_collector as mod
+    monkeypatch.setattr(mod, "OMNIS_STATE_PATH", tmp_path / "nonexistent.json")
     with patch("app.collectors.omnis_collector._fetch_http", return_value=None):
         data, source, status = collect_summary()
         assert source == "real"
         assert status == "ok"
-        assert data["omnis"]["status"] == "operational"
         assert data["source_badge"] == "partial"
+        # active_skills is the REAL rglob count (int), never the old hardcoded 9.
+        assert isinstance(data["omnis"]["active_skills"], int)
+        # active_sectors is a real count or honest null -- NEVER the old hardcoded 7.
+        assert data["omnis"]["active_sectors"] != 7
+
+
+def test_collect_summary_confirmed_when_state_present(tmp_path, monkeypatch):
+    import json, app.collectors.omnis_collector as mod
+    state = {
+        "test_count": 14018,
+        "last_run_id": "run_xyz",
+        "last_run_status": "dry_run",
+        "active_mission_title": "Probe",
+        "timestamp": "2026-06-04T18:53:21Z",
+    }
+    p = tmp_path / "state.json"
+    p.write_text(json.dumps(state), encoding="utf-8")
+    monkeypatch.setattr(mod, "OMNIS_STATE_PATH", p)
+    with patch("app.collectors.omnis_collector._fetch_http", return_value=None):
+        data, source, status = collect_summary()
+        assert source == "real"
+        assert data["source_badge"] == "confirmed"
+        assert data["omnis"]["test_count"] == 14018
+        assert data["omnis"]["last_run_id"] == "run_xyz"
+        assert data["omnis"]["active_sectors"] != 7  # real or null, never hardcoded
 
 
 # ── _read_state_file ────────────────────────────────────────────────────────

@@ -43,6 +43,28 @@ def _read_state_file() -> dict | None:
         return None
 
 
+def _count_sectors() -> int | None:
+    """Real count of sectors from config/sectors.yaml. None if unreadable.
+
+    Never invents a number (KRATOS golden rule): unknown -> null.
+    """
+    sectors_file = OMNIS_DIR / "config" / "sectors.yaml"
+    try:
+        if not sectors_file.exists():
+            return None
+        import yaml
+        data = yaml.safe_load(sectors_file.read_text(encoding="utf-8"))
+        if isinstance(data, dict):
+            sec = data.get("sectors", data)
+            if isinstance(sec, (dict, list)):
+                return len(sec)
+        elif isinstance(data, list):
+            return len(data)
+        return None
+    except Exception:
+        return None
+
+
 def _scan_filesystem(state: dict | None = None) -> dict:
     """Filesystem scan of omnis-control. Enriched with state.json when available."""
     sectors_file = OMNIS_DIR / "config" / "sectors.yaml"
@@ -191,18 +213,29 @@ def collect_summary():
         }
         return summary, "real", "ok"
 
-    # Tier 3: filesystem
+    # Tier 3: filesystem + state.json (REAL — never hardcoded; unknown -> null)
     try:
+        state = _read_state_file()
+        fs = _scan_filesystem(state)
+        active_sectors = _count_sectors()  # real count from sectors.yaml, or None
+        omnis = {
+            "status": fs.get("status", "operational"),
+            "version": "1.0",
+            "active_sectors": active_sectors,          # real or null — NEVER the old hardcoded 7
+            "active_skills": fs.get("skills_count"),    # real rglob(SKILL.md) count
+            "test_count": fs.get("test_count"),         # from state.json (None if not written)
+            "last_run_id": fs.get("last_run_id"),
+            "last_run_status": fs.get("last_run_status"),
+            "active_mission_title": fs.get("active_mission_title"),
+            "state_updated_at": fs.get("state_updated_at"),
+        }
+        if active_sectors is None:
+            omnis["sectors_note"] = "sectors.yaml unreadable — unknown, not invented"
         return {
-            "omnis": {
-                "status": "operational",
-                "version": "1.0",
-                "active_sectors": 7,
-                "active_skills": 9,
-            },
+            "omnis": omnis,
             "mode": "read-only",
-            "source": "filesystem-scan",
-            "source_badge": "partial",
+            "source": "filesystem+state" if state else "filesystem-scan",
+            "source_badge": "confirmed" if state else "partial",
         }, "real", "ok"
     except Exception:
         return {"omnis": {"status": "offline", "error": "unreachable"}, "source_badge": "offline"}, "fallback", "error"
