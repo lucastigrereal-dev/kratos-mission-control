@@ -265,9 +265,10 @@ export class SSEClient {
 // ── Singleton factory for /live/stream ────────────────────────────────────────
 
 let _globalClient: SSEClient | null = null;
+let _omnisClient: SSEClient | null = null;
 
 /**
- * Retorna o cliente SSE global para /live/stream.
+ * Retorna o cliente SSE global para /live/stream (KRATOS backend proxy).
  * Cria na primeira chamada; reutiliza nas seguintes.
  * Chame destroy() apenas no unmount global (root component).
  */
@@ -276,4 +277,19 @@ export function getLiveStreamClient(): SSEClient {
     _globalClient = new SSEClient("/live/stream", { heartbeatMs: 60_000, maxRetries: 10 });
   }
   return _globalClient;
+}
+
+/**
+ * Retorna o cliente SSE para o OMNIS Bus direto (:8765/live/stream).
+ * Bypassa o proxy KRATOS backend quebrado. Conecta direto ao EventBus.
+ */
+export function getOmnisBusClient(omnisBaseUrl: string = "http://localhost:8765"): SSEClient {
+  if (!_omnisClient) {
+    _omnisClient = new SSEClient("/live/stream", {
+      baseUrl: omnisBaseUrl,
+      heartbeatMs: 60_000,
+      maxRetries: 10,
+    });
+  }
+  return _omnisClient;
 }

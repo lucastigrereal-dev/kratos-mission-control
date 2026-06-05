@@ -14,6 +14,12 @@ export const API_BASE: string =
     ? (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5100")
     : "http://localhost:5100";
 
+/** OMNIS SSE endpoint — conecta direto ao Bus, bypassando proxy KRATOS quebrado */
+export const OMNIS_SSE_BASE: string =
+  typeof window !== "undefined"
+    ? (import.meta.env.VITE_OMNIS_SSE_URL ?? "http://localhost:8765/live/stream")
+    : "http://localhost:8765/live/stream";
+
 export const DEFAULT_TIMEOUT_MS = 5_000;
 
 const USE_MOCKS = typeof import.meta !== "undefined" && import.meta.env?.VITE_USE_MOCKS === "true";

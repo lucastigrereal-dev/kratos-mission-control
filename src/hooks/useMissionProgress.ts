@@ -9,7 +9,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { MissionProgressSchema, type MissionProgress } from "../../api-contract/missions.schema";
-import { apiGet, API_BASE } from "@/lib/api/client";
+import { apiGet, API_BASE, OMNIS_SSE_BASE } from "@/lib/api/client";
 
 // ── Fetcher ──────────────────────────────────────────────────────────────────
 
@@ -48,7 +48,8 @@ function useMissionSSE(missionId: string | null, onRelevantEvent: () => void) {
 
     function connect() {
       if (closed) return;
-      src = new EventSource(`${API_BASE}/live/stream`);
+      // W18-B2: conecta direto ao OMNIS Bus, bypass proxy KRATOS quebrado
+      src = new EventSource(OMNIS_SSE_BASE);
 
       src.addEventListener("message", (e: MessageEvent) => {
         try {

@@ -201,6 +201,60 @@ def _project_state(mission_id: str, base: dict) -> dict:
     }
 
 
+@router.get("/{mission_id}/detail")
+def mission_detail(mission_id: str):
+    """Detalhe completo de uma missão — estado projetado + metadados do OMNIS."""
+    index = _read_index()
+    base = index.get(mission_id)
+
+    # Fallback: try orch_ directory + run_manifest.json
+    if not base:
+        orch_dir = MISSIONS_DIR / f"orch_{mission_id}"
+        manifest_path = orch_dir / "run_manifest.json"
+        if manifest_path.exists():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                base = {
+                    "mission_id": manifest.get("mission_id", mission_id),
+                    "title": manifest.get("request_text", "Missão sem título"),
+                    "sector": manifest.get("sector_id", "unknown"),
+                    "status": manifest.get("status", "draft"),
+                    "created_at": manifest.get("created_at", ""),
+                    "completed_at": manifest.get("completed_at", ""),
+                    "dry_run": manifest.get("dry_run", True),
+                    "orchestrator_run_id": manifest.get("run_id", mission_id),
+                }
+            except Exception:
+                pass
+
+    if not base:
+        return {
+            "mission_id": mission_id,
+            "status": "not_found",
+            "source": "omnis",
+            "error": "Mission not found in OMNIS index or orch directories",
+        }
+
+    state = _project_state(mission_id, base)
+
+    # Enrich with akasha_store writeback if present
+    akasha_path = MISSIONS_DIR / f"orch_{mission_id}" / "akasha_writeback.json"
+    if akasha_path.exists():
+        try:
+            akasha_data = json.loads(akasha_path.read_text(encoding="utf-8"))
+            state["akasha_writeback"] = akasha_data
+        except Exception:
+            state["akasha_writeback"] = None
+    else:
+        state["akasha_writeback"] = None
+
+    return {
+        "mission_id": mission_id,
+        "source": "omnis",
+        "data": state,
+    }
+
+
 @router.get("/{mission_id}/events")
 def mission_events(
     mission_id: str,

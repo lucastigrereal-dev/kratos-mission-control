@@ -20,7 +20,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { getLiveStreamClient, type SSEState } from "@/lib/realtime/sseClient";
+import { getOmnisBusClient, type SSEState } from "@/lib/realtime/sseClient";
+import { OMNIS_SSE_BASE } from "@/lib/api/client";
 import { createLogger } from "@/lib/observability/logger";
 
 const log = createLogger("useLiveStream");
@@ -44,7 +45,8 @@ export interface UseLiveStreamResult {
 
 export function useLiveStream(): UseLiveStreamResult {
   const qc = useQueryClient();
-  const client = getLiveStreamClient();
+  // W18-B2: conecta direto ao OMNIS Bus (:8765), bypass proxy KRATOS quebrado
+  const client = getOmnisBusClient(OMNIS_SSE_BASE.replace("/live/stream", ""));
 
   const [sseState, setSseState] = useState<SSEState>(client.state);
   const [retryCount, setRetryCount] = useState(client.retryCount);

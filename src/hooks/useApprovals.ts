@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
-import { apiGet, apiPost, API_BASE } from "../lib/api/client";
+import { apiGet, apiPost, OMNIS_SSE_BASE } from "../lib/api/client";
 
 export type ApprovalStatus =
   | "pending"
@@ -49,7 +49,8 @@ async function postReject(id: string): Promise<boolean> {
 
 function useApprovalSSE(onEvent: () => void) {
   useEffect(() => {
-    const src = new EventSource(`${API_BASE}/live/stream`);
+    // W18-B2: conecta direto ao OMNIS Bus, bypass proxy KRATOS quebrado
+    const src = new EventSource(OMNIS_SSE_BASE);
     src.addEventListener("message", (e: MessageEvent) => {
       try {
         const msg = JSON.parse(e.data as string) as { type?: string };
