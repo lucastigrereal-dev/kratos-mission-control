@@ -4,7 +4,7 @@ import json
 import socket
 
 
-def _check_postgres_port(host: str = "127.0.0.1", port: int = 5432, timeout: float = 2.0) -> bool:
+def _check_postgres_port(host: str = "host.docker.internal", port: int = 5432, timeout: float = 2.0) -> bool:
     """TCP connect to PostgreSQL port. Returns True if port is open."""
     try:
         sock = socket.create_connection((host, port), timeout=timeout)

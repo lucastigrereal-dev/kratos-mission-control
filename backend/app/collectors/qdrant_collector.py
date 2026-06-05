@@ -5,7 +5,7 @@ import socket
 import urllib.request
 
 
-def _check_qdrant_port(host: str = "127.0.0.1", port: int = 6333, timeout: float = 2.0) -> bool:
+def _check_qdrant_port(host: str = "host.docker.internal", port: int = 6333, timeout: float = 2.0) -> bool:
     """TCP connect to Qdrant HTTP port. Returns True if port is open."""
     try:
         sock = socket.create_connection((host, port), timeout=timeout)
@@ -50,7 +50,7 @@ def _find_qdrant_container() -> dict | None:
 def _get_qdrant_collections() -> dict | None:
     """Query Qdrant /collections endpoint for collection inventory."""
     try:
-        req = urllib.request.Request("http://127.0.0.1:6333/collections")
+        req = urllib.request.Request("http://host.docker.internal:6333/collections")
         req.add_header("Accept", "application/json")
         with urllib.request.urlopen(req, timeout=3) as resp:
             return json.loads(resp.read().decode())
