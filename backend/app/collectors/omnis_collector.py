@@ -5,7 +5,13 @@ import os
 import urllib.request
 import urllib.error
 
-OMNIS_DIR = Path(os.environ.get("OMNIS_DIR", "C:\\Users\\lucas\\omnis-control"))
+# Detect container vs host: in container the Windows path doesn't exist,
+# so we fall back to /app where volumes are mounted.
+_OMNIS_DEFAULT = "C:\\Users\\lucas\\omnis-control"
+OMNIS_DIR = Path(os.environ.get("OMNIS_DIR", _OMNIS_DEFAULT))
+if not OMNIS_DIR.exists() and Path("/app").exists():
+    OMNIS_DIR = Path("/app")
+
 OMNIS_SERVER_URL = os.environ.get("OMNIS_SERVER_URL", "http://127.0.0.1:3333")
 OMNIS_HEALTH_URL = os.environ.get("OMNIS_HEALTH_URL", "")
 OMNIS_STATE_PATH = Path(os.environ.get("OMNIS_STATE_PATH", str(OMNIS_DIR / "data" / "state.json")))
@@ -66,7 +72,10 @@ def _count_sectors() -> int | None:
 
 
 def _scan_filesystem(state: dict | None = None) -> dict:
-    """Filesystem scan of omnis-control. Enriched with state.json when available."""
+    """Filesystem scan of omnis-control. Enriched with state.json when available.
+
+    Fast: avoids recursive glob on large dirs; only checks existence + shallow counts.
+    """
     sectors_file = OMNIS_DIR / "config" / "sectors.yaml"
     skills_dir = OMNIS_DIR / "skills"
     briefings_dir = OMNIS_DIR / "data" / "briefings"
@@ -74,10 +83,11 @@ def _scan_filesystem(state: dict | None = None) -> dict:
     logs_dir = OMNIS_DIR / "logs"
 
     checkers_count = 6
-    skills_count = len(list(skills_dir.rglob("SKILL.md"))) if skills_dir.exists() else 0
-    briefings_count = len(list(briefings_dir.rglob("*.md"))) if briefings_dir.exists() else 0
-    data_files_count = len(list(data_dir.rglob("*"))) if data_dir.exists() else 0
-    logs_count = len(list(logs_dir.rglob("*"))) if logs_dir.exists() else 0
+    # Shallow counts only — never rglob large trees (node_modules, .git, etc)
+    skills_count = len(list(skills_dir.glob("*/SKILL.md"))) if skills_dir.exists() else 0
+    briefings_count = len(list(briefings_dir.glob("*.md"))) if briefings_dir.exists() else 0
+    data_files_count = len(list(data_dir.glob("*.json"))) if data_dir.exists() else 0
+    logs_count = len(list(logs_dir.glob("*.log"))) if logs_dir.exists() else 0
 
     result = {
         "status": "operational" if sectors_file.exists() else "degraded",
@@ -92,18 +102,16 @@ def _scan_filesystem(state: dict | None = None) -> dict:
     }
 
     if state:
-        # Real values from OMNIS CLI state file
         result["test_count"] = state.get("test_count")
         result["last_wave"] = state.get("last_wave")
         result["last_run_id"] = state.get("last_run_id")
         result["last_run_status"] = state.get("last_run_status")
         result["active_mission_title"] = state.get("active_mission_title")
-        result["workflows_available"] = state.get("workflows_registered")  # state.json key
-        result["state_updated_at"] = state.get("timestamp")  # state.json key
+        result["workflows_available"] = state.get("workflows_registered")
+        result["state_updated_at"] = state.get("timestamp")
     else:
-        # state.json not written yet — honest unknown, never invent a number
         result["test_count"] = None
-        result["state_note"] = "state.json not found — write OMNIS_STATE_PATH to populate"
+        result["state_note"] = "state.json not found"
 
     return result
 
