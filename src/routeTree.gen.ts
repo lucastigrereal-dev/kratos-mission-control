@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as SistemaRouteImport } from './routes/sistema'
 import { Route as ProjetosRouteImport } from './routes/projetos'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as MissionDeskRouteImport } from './routes/mission-desk'
 import { Route as ContextoRouteImport } from './routes/contexto'
 import { Route as CheckpointsRouteImport } from './routes/checkpoints'
 import { Route as AgoraRouteImport } from './routes/agora'
@@ -32,6 +33,11 @@ const ProjetosRoute = ProjetosRouteImport.update({
 const PerfilRoute = PerfilRouteImport.update({
   id: '/perfil',
   path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MissionDeskRoute = MissionDeskRouteImport.update({
+  id: '/mission-desk',
+  path: '/mission-desk',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContextoRoute = ContextoRouteImport.update({
@@ -71,6 +77,7 @@ export interface FileRoutesByFullPath {
   '/agora': typeof AgoraRoute
   '/checkpoints': typeof CheckpointsRoute
   '/contexto': typeof ContextoRoute
+  '/mission-desk': typeof MissionDeskRoute
   '/perfil': typeof PerfilRoute
   '/projetos': typeof ProjetosRoute
   '/sistema': typeof SistemaRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByTo {
   '/agora': typeof AgoraRoute
   '/checkpoints': typeof CheckpointsRoute
   '/contexto': typeof ContextoRoute
+  '/mission-desk': typeof MissionDeskRoute
   '/perfil': typeof PerfilRoute
   '/projetos': typeof ProjetosRoute
   '/sistema': typeof SistemaRoute
@@ -94,6 +102,7 @@ export interface FileRoutesById {
   '/agora': typeof AgoraRoute
   '/checkpoints': typeof CheckpointsRoute
   '/contexto': typeof ContextoRoute
+  '/mission-desk': typeof MissionDeskRoute
   '/perfil': typeof PerfilRoute
   '/projetos': typeof ProjetosRoute
   '/sistema': typeof SistemaRoute
@@ -107,6 +116,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/checkpoints'
     | '/contexto'
+    | '/mission-desk'
     | '/perfil'
     | '/projetos'
     | '/sistema'
@@ -118,6 +128,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/checkpoints'
     | '/contexto'
+    | '/mission-desk'
     | '/perfil'
     | '/projetos'
     | '/sistema'
@@ -129,6 +140,7 @@ export interface FileRouteTypes {
     | '/agora'
     | '/checkpoints'
     | '/contexto'
+    | '/mission-desk'
     | '/perfil'
     | '/projetos'
     | '/sistema'
@@ -141,6 +153,7 @@ export interface RootRouteChildren {
   AgoraRoute: typeof AgoraRoute
   CheckpointsRoute: typeof CheckpointsRoute
   ContextoRoute: typeof ContextoRoute
+  MissionDeskRoute: typeof MissionDeskRoute
   PerfilRoute: typeof PerfilRoute
   ProjetosRoute: typeof ProjetosRoute
   SistemaRoute: typeof SistemaRoute
@@ -168,6 +181,13 @@ declare module '@tanstack/react-router' {
       path: '/perfil'
       fullPath: '/perfil'
       preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mission-desk': {
+      id: '/mission-desk'
+      path: '/mission-desk'
+      fullPath: '/mission-desk'
+      preLoaderRoute: typeof MissionDeskRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contexto': {
@@ -221,6 +241,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgoraRoute: AgoraRoute,
   CheckpointsRoute: CheckpointsRoute,
   ContextoRoute: ContextoRoute,
+  MissionDeskRoute: MissionDeskRoute,
   PerfilRoute: PerfilRoute,
   ProjetosRoute: ProjetosRoute,
   SistemaRoute: SistemaRoute,

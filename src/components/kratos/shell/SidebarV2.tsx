@@ -1,6 +1,7 @@
 import {
   Eye,
   Flag,
+  LayoutDashboard,
   ClipboardList,
   Calendar,
   Users,
@@ -17,7 +18,11 @@ import { KratosLogo } from "../icons/KratosLogo";
 interface NavItem {
   to: string;
   label: string;
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties; strokeWidth?: number }>;
+  icon: React.ComponentType<{
+    className?: string;
+    style?: React.CSSProperties;
+    strokeWidth?: number;
+  }>;
   color: string;
   activeColor: string;
 }
@@ -34,6 +39,13 @@ const NAV_ITEMS: NavItem[] = [
     to: "/agora",
     label: "MISSÕES",
     icon: Flag,
+    color: "var(--kr-island-mission)",
+    activeColor: "var(--kr-island-mission)",
+  },
+  {
+    to: "/mission-desk",
+    label: "DESK",
+    icon: LayoutDashboard,
     color: "var(--kr-island-mission)",
     activeColor: "var(--kr-island-mission)",
   },
@@ -100,16 +112,9 @@ interface SidebarV2Props {
   onToggle: () => void;
 }
 
-function SidebarItemV2({
-  item,
-  collapsed,
-}: {
-  item: NavItem;
-  collapsed: boolean;
-}) {
+function SidebarItemV2({ item, collapsed }: { item: NavItem; collapsed: boolean }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const active =
-    pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to));
+  const active = pathname === item.to || (item.to !== "/" && pathname.startsWith(item.to));
 
   return (
     <Link
@@ -150,8 +155,7 @@ export function SidebarV2({ collapsed, onToggle }: SidebarV2Props) {
       style={{
         width: collapsed ? 60 : 232,
         background: "var(--kr-glass-strong-bg, rgba(10, 22, 40, 0.95))",
-        borderRight:
-          "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
+        borderRight: "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
         backdropFilter: "blur(20px)",
         WebkitBackdropFilter: "blur(20px)",
         transition: "width 200ms ease",
@@ -163,8 +167,7 @@ export function SidebarV2({ collapsed, onToggle }: SidebarV2Props) {
         className="flex items-center px-3"
         style={{
           height: 90,
-          borderBottom:
-            "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
+          borderBottom: "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
           justifyContent: collapsed ? "center" : "flex-start",
         }}
       >
@@ -175,11 +178,7 @@ export function SidebarV2({ collapsed, onToggle }: SidebarV2Props) {
       <nav className="flex-1 overflow-y-auto kratos-scrollbar p-2">
         <div className="flex flex-col gap-1">
           {NAV_ITEMS.map((item) => (
-            <SidebarItemV2
-              key={item.label}
-              item={item}
-              collapsed={collapsed}
-            />
+            <SidebarItemV2 key={item.label} item={item} collapsed={collapsed} />
           ))}
         </div>
       </nav>
@@ -188,8 +187,7 @@ export function SidebarV2({ collapsed, onToggle }: SidebarV2Props) {
       <div
         className="p-2"
         style={{
-          borderTop:
-            "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
+          borderTop: "1px solid var(--kr-glass-strong-border, rgba(255, 255, 255, 0.08))",
         }}
       >
         <button
